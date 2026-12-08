@@ -2,7 +2,8 @@
  * NativeMetadataRepair.js — 保存行を変更せず、確認済み計画の復元用メタだけを保全して修復する。
  * 所有者の preview → 指紋照合 → 非公開バックアップ照合 → Journal → 全表読戻し。予測は再計算しない。
  */
-const APP_NATIVE_META_SHEETS = ['OUTPUT', 'EVAL_COMPARE_MONTHLY', 'PROCESS_STATUS'];
+// DEV_SPOT: 2026-10-20 の画面確認用の仮入力が重なって動き、保存行より小さい寸法が残った計画がある（2026-12-08 追加）
+const APP_NATIVE_META_SHEETS = ['OUTPUT', 'EVAL_COMPARE_MONTHLY', 'PROCESS_STATUS', 'DEV_SPOT'];
 const APP_NATIVE_META_FIELDS = ['last_row', 'last_column', 'max_rows', 'max_columns', 'content_hash', 'updated_at', 'updated_by'];
 
 function appNativeMetaAssert_(ok, message) {
@@ -29,7 +30,7 @@ function appNativeMetaPreviewState_(ctx, input) {
   appNativeMetaTaskCheck_(input, false);
   // 多数計画の照合だけは対象表を一度読む。計画ごとの TextFinder・細切れ読取で実行上限に達するのを避ける。
   // ロック取得後の実行内控えであり、永続キャッシュや別の実行の値は使わない。
-  if (input.planIds.length > 1) ['ENG_SHEETS', 'ENG_ROWS', 'ENG_FORMATS', 'ENG_EVAL_COMPARE_MONTHLY', 'ENG_PROCESS_STATUS'].forEach(name => appReadTable_(name));
+  if (input.planIds.length > 1) ['ENG_SHEETS', 'ENG_ROWS', 'ENG_FORMATS', 'ENG_EVAL_COMPARE_MONTHLY', 'ENG_PROCESS_STATUS', 'ENG_DEV_SPOT'].forEach(name => appReadTable_(name));
   const planIds = input.planIds.slice().sort(), ops = [], entries = [], basis = [];
   planIds.forEach(planId => {
     appRequireOpenPlan_(planId);

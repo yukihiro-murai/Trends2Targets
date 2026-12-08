@@ -61,7 +61,7 @@ const repairFiles = env => Object.values(env.files).filter(f => f.name && f.name
   const p = f.preview();
   assert.deepEqual(snapshot(env),before);
   assert.equal(repairFiles(env).length,count);
-  assert.equal(p.plans,1);assert.equal(p.checkedSheets,3);assert.equal(p.changedSheets,1);
+  assert.equal(p.plans,1);assert.equal(p.checkedSheets,4);assert.equal(p.changedSheets,1);
   assert.equal(p.metadataOnly,true);assert.match(p.previewSha256,/^[a-f0-9]{64}$/);
   assert.equal(f.preview().previewSha256,p.previewSha256,'preview is independent of request time/id');
   const backupId = f.copy();
@@ -106,6 +106,44 @@ const repairFiles = env => Object.values(env.files).filter(f => f.name && f.name
   assert.deepEqual(snapshot(env),before,'rollback restores original complete book state');
   assert.equal(JSON.parse(env.files[result.repairFileId].content).status,'ROLLED_BACK');
   assert.equal(f.rollback(result.repairFileId).changedSheets,0,'a repeated rollback confirms the unchanged original book');
+}
+
+// DEV_SPOT (2026-10-20 overlap): a stored input row behind outdated sheet metadata breaks decode and the plan view.
+// Only that sheet's metadata is repaired; the row itself, other plans and all other tables stay as they were, and rollback is exact.
+{
+  const f = fixture(), { env } = f, id = f.protectedId;
+  env.run("appWithLock_(()=>appInsertRows_('ENG_DEV_SPOT',[{plan_id:__id,seq:'2',Person:'合成担当','Month(yyyy/mm/dd)':'2027-02-28T15:00:00.000Z',Project:'合成スポット','Amount(JPY)':'390000','Confidence(0..1)':'0.85',_types:'sdsnn'}]))",{__id:id});
+  assert.throws(()=>env.call("appEngLoadPlanSheets_(__id,['DEV_SPOT'])",{__id:id}),/DEV_SPOT の保存した行が範囲の外にあります（A2）/);
+  assert.throws(()=>env.call('apiPlanView(__in)',{__in:{planId:id}}),/DEV_SPOT の保存した行が範囲の外/);
+  const before = snapshot(env), count = repairFiles(env).length;
+  const p = task(env,'previewNativeMetadataRepair',{planIds:[id]});
+  assert.deepEqual(snapshot(env),before);assert.equal(repairFiles(env).length,count);
+  assert.equal(p.checkedSheets,4);assert.equal(p.changedSheets,1);assert.equal(p.changedPlans,1);
+  const backupId = f.copy();
+  const r = task(env,'applyNativeMetadataRepair',{planIds:[id],previewSha256:p.previewSha256,backupId});
+  assert.equal(r.changedSheets,1);assert.equal(r.metadataOnly,true);
+  const after = snapshot(env), allowed = new Set(['last_row','last_column','max_rows','max_columns','content_hash','updated_at','updated_by']);
+  for (const sh of before.sheets) {
+    const now = after.sheets.find(s=>s.name===sh.name);
+    if (sh.name !== 'ENG_SHEETS') { assert.deepEqual(now,sh,'all rows/types/formulas/formats preserved: '+sh.name); continue; }
+    const h = sh.values[0], pi = h.indexOf('plan_id'), si = h.indexOf('sheet'), cols = new Set();
+    for (let row = 0; row < sh.values.length; row++) for (let c = 0; c < h.length; c++) if (sh.values[row][c] !== now.values[row][c]) {
+      assert.equal(sh.values[row][pi],id);assert.equal(sh.values[row][si],'DEV_SPOT');assert.ok(allowed.has(h[c]));cols.add(h[c]);
+    }
+    assert.ok(cols.has('last_row') && cols.has('content_hash') && !cols.has('max_rows') && !cols.has('last_column'));
+    assert.deepEqual(now.formulas,sh.formulas);assert.deepEqual(now.formats,sh.formats);
+  }
+  assert.equal(env.call("appReadPlanTable_('ENG_SHEETS',__id).filter(r=>r.sheet==='DEV_SPOT')[0].last_row",{__id:id}),'2');
+  const dec = env.call("appEngLoadPlanSheets_(__id,['DEV_SPOT']).DEV_SPOT",{__id:id});
+  assert.equal(dec.lastRow,2);assert.equal(dec.values[1][2],'合成スポット');assert.equal(dec.values[1][3],390000);
+  for(const k of Object.keys(env.cache))delete env.cache[k];
+  assert.equal(env.call('apiPlanView(__in)',{__in:{planId:id}}).plan.planId,id,'cold view after DEV_SPOT repair');
+  assert.equal(task(env,'previewNativeMetadataRepair',{planIds:[id]}).changedSheets,0,'repaired metadata is stable');
+  const body = JSON.parse(env.files[r.repairFileId].content);
+  assert.equal(body.status,'VERIFIED');assert.equal(body.entries.length,1);assert.equal(body.entries[0].sheet,'DEV_SPOT');
+  assert.equal(body.entries[0].before.last_row,'1');assert.equal(body.entries[0].after.last_row,'2');
+  assert.equal(f.rollback(r.repairFileId).restored,true);
+  assert.deepEqual(snapshot(env),before,'rollback restores the original complete book state');
 }
 
 // Owner-only and explicit allowlists; malformed task requests cannot change the data book.
