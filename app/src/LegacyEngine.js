@@ -1,6 +1,6 @@
 /**
  * LegacyEngine.js — 旧来の計算（Forecast_Agent.js）と旧来の Web アプリ（Forecast_WebApp.js）をそのまま関数で包んだもの。自動生成: app/tools/build-engine.mjs（手で編集しない）。
- * 元のファイル: Forecast_Agent.js（VERSION 2.7.12-dev、SHA-256 b0c9e754a71e7511f4147cd752e03f29737a817a42e008789e9cf77453014cc4）
+ * 元のファイル: Forecast_Agent.js（VERSION 2.7.12-dev、SHA-256 1a6fe4b908bfe2059bae636e2a055b1153837f9c51914d907c52fb0d49f48fc5）
  *               Forecast_WebApp.js（SHA-256 8c0bb94d87f4ab3b7601ad0cb81b1ceca2cb1cce2a939554d5af26437b860de4）
  * 包んだ中の旧来の関数は外から呼べない。差し替えるもの（SpreadsheetApp・Date・Utilities・PropertiesService・UrlFetchApp・HtmlService・Session・AppTriangulation・AppLearning）は Engine.js の appLegacyServices_ が渡す。
  */
@@ -2049,7 +2049,7 @@ function buildCONFIG_() {
     ['FORECAST_CLOSED_MONTH_MODE（actual=実績で上書き表示 / forecast=予測のまま=通年予測）', 'actual'],
     ['VERTEX_PROJECT_ID（Google CloudプロジェクトID）', 'forecast-agent-498907'],
     ['VERTEX_LOCATION（リージョン。grounding は global 推奨）', 'global'],
-    ['VERTEX_GEMINI_MODEL（grounding/構造化に使うモデル。例: gemini-3.8-flash）', 'gemini-3.8-flash'],
+    ['VERTEX_GEMINI_MODEL（grounding/構造化に使うモデル。例: gemini-4-hydrogen）', 'gemini-4-hydrogen'],
     ['VERTEX_DATASTORE_ID（Vertex AI Search データストアID。レポート更新時はここを切替）', 'fujikeizai-portfolio-2025'],
     ['VERTEX_SEARCH_LOCATION（データストアのロケーション。global / us / eu）', 'global'],
     ['VERTEX_SERVING_CONFIG（検索サービング構成ID。通常 default_search。アプリにより default_config）', 'default_search'],
@@ -6984,6 +6984,21 @@ function vertexHost_(location) {
   return `https://${encodeURIComponent(loc)}-aiplatform.googleapis.com`;
 }
 
+/**
+ * thinkingLevel を送るモデルか（Gemini 3 以降。gemini-3.8-flash・gemini-4-hydrogen など）。
+ * 指定しないと思考は HIGH になり、上限の多くを思考に使う（2026-12-08 の試験: hydrogen・上限 8192 で
+ * Web 調査が思考 9506・本文 0 字の MAX_TOKENS）。根拠集めと構造化には LOW で足りる。
+ * 2.x 以前は thinkingLevel を受け付けないので送らない。
+ */
+function vertexUsesThinkingLevel_(model) {
+  return /^gemini-(?:[3-9]|[1-9]\d)(?:\.|-|$)/i.test(String(model || ''));
+}
+
+/** 出力の上限。思考の分も上限に数えるので、思考ありのときは 8192 の余裕を足す（2.x 以前は前と同じ 8192） */
+function vertexMaxOutputTokens_(model) {
+  return vertexUsesThinkingLevel_(model) ? 16384 : 8192;
+}
+
 function discoveryEngineHost_(location) {
   const loc = String(location || '').trim().toLowerCase();
   if (!loc || loc === 'global') return 'https://discoveryengine.googleapis.com';
@@ -7025,12 +7040,10 @@ function callVertexGeminiGrounded_(prompt, opt) {
   const runWithTool = toolKey => {
     const tool = {};
     tool[toolKey] = {};
-    const generationConfig = { temperature: 0.2, maxOutputTokens: 8192 };
-    // Gemini 3 Pro can spend most of a request on internal thinking. For this
-    // bounded evidence-retrieval task, LOW is enough and prevents a
-    // MAX_TOKENS finish before groundingChunks are attached to the response.
-    // Older models don't accept thinkingLevel, so only send it to Gemini 3.
-    if (/^gemini-3(?:\.|-|$)/i.test(String(cfg.geminiModel || ''))) {
+    const generationConfig = { temperature: 0.2, maxOutputTokens: vertexMaxOutputTokens_(cfg.geminiModel) };
+    // Gemini 3 以降は思考に上限の多くを使うことがある。この根拠集めには LOW で足り、
+    // groundingChunks が付く前の MAX_TOKENS を防ぐ（vertexUsesThinkingLevel_）。
+    if (vertexUsesThinkingLevel_(cfg.geminiModel)) {
       generationConfig.thinkingConfig = { thinkingLevel: 'LOW' };
     }
     const payload = {
@@ -7097,10 +7110,10 @@ function callVertexGeminiStructured_(systemInstruction, userContent, opt) {
   const attempt = (temperature) => {
     const generationConfig = {
       temperature: temperature,
-      maxOutputTokens: 8192,
+      maxOutputTokens: vertexMaxOutputTokens_(cfg.geminiModel),
       responseMimeType: 'application/json'
     };
-    if (/^gemini-3(?:\.|-|$)/i.test(String(cfg.geminiModel || ''))) {
+    if (vertexUsesThinkingLevel_(cfg.geminiModel)) {
       generationConfig.thinkingConfig = { thinkingLevel: 'LOW' };
     }
     const payload = {
@@ -8799,7 +8812,7 @@ function syncSalesFromSalesInput_(fy, client) {
 /**
  * HOW TO TEST (vertex-only)
  * 1) A-1 後、CONFIG に VERTEX_PROJECT_ID=forecast-agent-498907 / LOCATION=global /
- *    GEMINI_MODEL=gemini-3.8-flash が入り、DATASTORE_ID/SEARCH_LOCATION は空、AI_RESEARCH_ENABLED=1。
+ *    GEMINI_MODEL=gemini-4-hydrogen が入り、DATASTORE_ID/SEARCH_LOCATION は空、AI_RESEARCH_ENABLED=1。
  * 2) その状態で A-4 → web-only で Vertex が走り AI_RESEARCH_STRUCTURED が更新される（手動貼付トーストは出ない）。
  *    AI_RESEARCH_TASK_LOG の aspect=web 行は success、aspect=rag 行は status=skipped。
  * 3) VERTEX_GEMINI_MODEL を空にして A-4 → 「Vertex の必須設定が未入力」エラーで止まる（手動へ落ちない）。
@@ -13375,7 +13388,7 @@ function webAuditLogUrl_() {
     AI_MAX_ABS_EFFECT: typeof AI_MAX_ABS_EFFECT === 'undefined' ? undefined : AI_MAX_ABS_EFFECT,
     aiMonthWeights_: typeof aiMonthWeights_ === 'undefined' ? undefined : aiMonthWeights_,
     readLearnedEffects_: typeof readLearnedEffects_ === 'undefined' ? undefined : readLearnedEffects_,
-    SOURCE_SHA256: 'b0c9e754a71e7511f4147cd752e03f29737a817a42e008789e9cf77453014cc4',
+    SOURCE_SHA256: '1a6fe4b908bfe2059bae636e2a055b1153837f9c51914d907c52fb0d49f48fc5',
     WEB_SOURCE_SHA256: '8c0bb94d87f4ab3b7601ad0cb81b1ceca2cb1cce2a939554d5af26437b860de4'
   };
 }

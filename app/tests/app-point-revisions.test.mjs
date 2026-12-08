@@ -539,9 +539,9 @@ for (const bad of ['__kkBadHigher','__kkBadHalf','__kkBadYear']) {
   assert.equal(env.call('apiForecastLatest(__in)',{__in:{planId:id}}).planning.method,KK_METHOD);
 }
 
-// A KK revision stamped with the previous engine source stays readable. Current stamps still use the new hash.
-{
-  const OLD = '14860fd41e151938e3e5e5799cc15aedf1a86530fe675ec431cb3deda53dd75b';
+// A KK revision stamped with a previous engine source stays readable. Current stamps still use the new hash.
+// 前のエンジンの指紋（2026-11-13 まで 14860fd4… / 2026-12-08 まで b0c9e754…）のどちらで押した改訂も読み戻せる。
+for (const OLD of ['14860fd41e151938e3e5e5799cc15aedf1a86530fe675ec431cb3deda53dd75b', 'b0c9e754a71e7511f4147cd752e03f29737a817a42e008789e9cf77453014cc4']) {
   const f = kkFixture();
   previewKKFixture(f);
   f.applyAll();
@@ -570,9 +570,8 @@ for (const bad of ['__kkBadHigher','__kkBadHalf','__kkBadYear']) {
   assert.equal(f.env.call('appForecastPlanningOf_(__raw,2026,100)', { __raw: unknown }), null);
 }
 
-// oldEngineRejectsNewSave: 旧ハッシュの読み戻しは許す。旧ハッシュのエンジンによる新しい保存は拒否する。
-{
-  const OLD = '14860fd41e151938e3e5e5799cc15aedf1a86530fe675ec431cb3deda53dd75b';
+// oldEngineRejectsNewSave: 旧ハッシュの読み戻しは許す。旧ハッシュのエンジンによる新しい保存は拒否する（前の指紋 2 つとも）。
+for (const OLD of ['14860fd41e151938e3e5e5799cc15aedf1a86530fe675ec431cb3deda53dd75b', 'b0c9e754a71e7511f4147cd752e03f29737a817a42e008789e9cf77453014cc4']) {
   const f = kkFixture();
   const oldEngine = () => f.env.run(`appPointEngine_=function(){return {VERSION:'constructed-kk-old',SOURCE_SHA256:__old,WEB_SOURCE_SHA256:'${'c'.repeat(64)}',
     appHistoryInactiveCalendarForecast_:function(){throw Error('old engine must not compute');}};};`, { __old: OLD });

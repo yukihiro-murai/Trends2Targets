@@ -494,7 +494,7 @@ v0.50.1 の予測結果は、最新の実行と計画・年度・12か月が一�
 | `shadowBiasPreview` | 影の階層偏り補正の本番適用候補を見る（書かない）。過去月の外れ幅が減る計画だけ `setCalibration` 案を返す。幅の較正は扱わない | `{"action":"shadowBiasPreview"}` |
 | `setCalibration` | 承認した補正の値を計画に書く・まだ反映していない見直し案を取り下げる（裏の処理。下の「計画の補正の値」） | `{"action":"setCalibration","planId":"PL-…","set":{"bias_correction_factor":1},"reason":"（理由）"}` |
 | `vertexConfigPreview` | 計画ごとの AI 調査の問い合わせ先（`VERTEX_PROJECT_ID`・`VERTEX_LOCATION`・`VERTEX_GEMINI_MODEL`）の今の値と、締めていない年度の計画での値ごとの数（`summary`）を見る（書かない。下の「AI 調査の問い合わせ先」） | `{"action":"vertexConfigPreview"}` |
-| `setVertexConfig` | 問い合わせ先（モデル名。頼めばリージョン・プロジェクトも）を全計画まとめて替える（`planIds` を省くと締めていない年度の全計画） | `{"action":"setVertexConfig","model":"gemini-3.8-flash"}` |
+| `setVertexConfig` | 問い合わせ先（モデル名。頼めばリージョン・プロジェクトも）を全計画まとめて替える（`planIds` を省くと締めていない年度の全計画） | `{"action":"setVertexConfig","model":"gemini-4-hydrogen","location":"global"}` |
 | `listPersonLinks` | 人のつなぎ（無効にした行も）・入力の担当者の名前・表示名が同じメンバーの案を見る（所有者だけ。書かない） | `{"action":"listPersonLinks"}` |
 | `linkPerson` | 入力の担当者の名前をメンバーのメールにつなぐ（所有者だけ。`clientId`・`validFrom`・`validTo` は省ける） | `{"action":"linkPerson","personName":"担当A","email":"name@bigm2y.com"}` |
 | `unlinkPerson` | つなぎを外す（行は残して無効にする） | `{"action":"unlinkPerson","linkId":"PLK-…","rowVersion":1}` |
@@ -527,7 +527,9 @@ v0.50.1 の予測結果は、最新の実行と計画・年度・12か月が一�
 
 ### AI 調査の問い合わせ先（2026-10-13 村井さん承認）
 
-A-4 が問い合わせる Vertex のモデル名・リージョン・プロジェクトは、計画を作るときに旧来の既定値（`gemini-3.8-flash`・`global`・`forecast-agent-498907`）が各計画の CONFIG に写されます。モデルが廃止されると全計画の A-4 が失敗するので、所有者が全計画まとめて替えられるようにしました（`Ai.js`）。
+A-4 が問い合わせる Vertex のモデル名・リージョン・プロジェクトは、計画を作るときに旧来の既定値（`gemini-4-hydrogen`・`global`・`forecast-agent-498907`。2026-12-08 から。それまでのモデルは `gemini-3.8-flash`）が各計画の CONFIG に写されます。モデルが廃止されると全計画の A-4 が失敗するので、所有者が全計画まとめて替えられるようにしました（`Ai.js`）。
+
+Gemini 3 以降のモデル（`gemini-3.8-flash`・`gemini-4-hydrogen` など）には、思考 LOW・出力の上限 16384 で問い合わせます（旧来の `vertexUsesThinkingLevel_`。2026-12-08 村井さん承認）。思考を指定しないと HIGH になり、hydrogen では Web 調査が思考だけで上限に達して本文が空で返ったためです。hydrogen は場所 `global`・`us`・`eu` でだけ使えます。前のモデルに戻すときも、`setVertexConfig` で `model` を替えるだけです（コードの変更は要りません）。
 
 - 先に `vertexConfigPreview` で、計画ごとの今の値（`plans[]` の `model`・`location`・`project`。年度を締めた計画は `frozen: true`、CONFIG に行が無ければ `missingRows`）と、締めていない年度の計画での値ごとの数（`summary`）を確かめます。
 - `setVertexConfig` の項目: `model`（必須。英小文字・数字・`.`・`-` の 3〜61 字）・`location`（省ける。例 `global`・`asia-northeast1`）・`project`（省ける。Google Cloud のプロジェクト ID）・`planIds`（省ける。`listPlans` の `planId` の配列）。形の違う値・ほかの項目は、何もせずに止まります。
@@ -536,7 +538,7 @@ A-4 が問い合わせる Vertex のモデル名・リージョン・プロジ�
 - 結果（`changed` に計画ごとの前と後の値・`unchanged`・`skipped`・`remaining`）は、操作の記録（`VERTEX.SET`）の終わりの行にも残ります。
 - 書いた計画は入力の指紋が変わるので、開いていた画面の保存は断られ（開き直す）、次の操作で計算用ブックを組み立て直します。CONFIG は予測の乱数の種が見る表なので、次の予測の数字は少し動きます。これから作る計画には旧来の既定値が写されるので、作った後にもう一度 `setVertexConfig` を動かします。
 
-`{"action":"setVertexConfig","model":"gemini-3.8-flash","location":"global"}`
+`{"action":"setVertexConfig","model":"gemini-4-hydrogen","location":"global"}`
 
 ### v0.28.0 を公開した後の手順（計画ごと）
 
