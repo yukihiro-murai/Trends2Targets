@@ -18,7 +18,10 @@
  *   - 全計画の問い合わせ先（Vertex のモデル名・プロジェクト・リージョン）を所有者がまとめて替える（appVertexConfigPreview_・appSetVertexConfig_。
  *     OwnerTask.js の vertexConfigPreview・setVertexConfig）
  */
-const APP_AI_CALC_BUDGET_MS = 3 * 60 * 1000;   // 1 回の計算で新しく問い合わせてよい時間（1 回の問い合わせに 1 分ほどかかっても 6 分に収まる）
+// 1 回の計算で新しく問い合わせてよい時間（最後の 1 回に 1 分ほどかかっても 6 分前後で終わる）。
+// 2026-12-10 に 3 分 → 4.5 分（村井さん承認）: gemini-4-hydrogen は 1 回 約 20 秒で、3 分では A-4 の 12 回が収まらず、
+// 毎回 組み立て直し（約 4 分）と 2 回目の計算が加わって 1 計画が約 2 倍になっていた。止まったとみなすのは 8 分（Jobs.js の APP_JOB_STALE_MS）
+const APP_AI_CALC_BUDGET_MS = 4.5 * 60 * 1000;
 /** 区切りの時刻（テストで差し替える） */
 function appAiDeadline_(startMs) { return startMs + APP_AI_CALC_BUDGET_MS; }
 const APP_AI_MAX_ATTEMPTS = 12;               // 組み立て直して動かす回数の上限

@@ -5,6 +5,7 @@
  * - 組み立て → 計算 → 保存の間に計算用ブックがほかの処理で使われたら、保存しない
  * - 保存が途中で止まっても（Google 側のエラーなど）、保存の控えのとおりに書き直せる（続きの処理・次の操作のどちらでも）
  * - 数式として動いてしまう入力は受け付けない（計算用ブックは所有者の権限で動くため）
+ * - トリガーの一覧が読めなくても（Google 側のエラー）、待っている処理は動かす（2026-12-10）
  *
  *   node app/tests/app-pipeline.test.mjs
  */
@@ -352,6 +353,28 @@ const ends = (env, re) => env.audit().filter((a) => re.test(a.action) && a.phase
   env.run(`(() => { const st = appScratchState_(); st.version = 'old'; appProps_().setProperty('APP_SCRATCH_STATE', JSON.stringify(st)); })()`);
   assert.equal(env.runJob('FORECAST.RUN', { planId }).status, 'DONE');
   assert.equal(builds()[6].reused, false, '版が変わったら組み立てる');
+}
+
+// ==== 13. トリガーの一覧が読めなくても（Google 側のエラー）、待っている処理は動かす ====
+// 2026-12-01・12-10 の夜、自分のトリガーを消すための getProjectTriggers が「相談サービスを開始できません」で失敗し、
+// 待っている処理を動かす前に止まって、A-4 の続きの段が始まらなかった。後片付けは処理の結果に関係しないので、失敗しても続ける
+{
+  const { env, planId } = imported();
+  const started = env.call('apiStartJob(__in)', { __in: { kind: 'FORECAST.RUN', payload: { planId } } });
+  env.run(`(() => { globalThis.__realTriggers = ScriptApp.getProjectTriggers; ScriptApp.getProjectTriggers = () => { throw new Error('相談サービスを開始できません'); }; })()`);
+  env.fireTriggers('triggerRunJob');
+  env.run('ScriptApp.getProjectTriggers = globalThis.__realTriggers');
+  assert.notEqual(env.run(`appJobGet_('${started.jobId}').status`), 'QUEUED', '一覧が読めなくても、待っていた処理は動いた');
+  assert.ok(env.logs.some((m) => /処理のトリガーを消せませんでした（続けます）: 相談サービスを開始できません/.test(m)), env.logs.join('\n'));
+  let st = null;
+  for (let i = 0; i < 60; i++) {
+    st = env.call('apiJobStatus(__in)', { __in: { jobId: started.jobId } });
+    if (st.status !== 'QUEUED' && st.status !== 'RUNNING') break;
+    env.fireTriggers('triggerRunJob');
+  }
+  assert.equal(st.status, 'DONE', st.error);
+  env.run('appCleanupJobs_()');
+  assert.equal(env.triggers.filter((t) => t.handler === 'triggerRunJob').length, 0, '消せずに残ったトリガーは、毎日の手入れ（appCleanupJobs_）が消す');
 }
 
 console.log('app-pipeline: all tests passed');

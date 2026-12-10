@@ -362,9 +362,7 @@ function appJobContext_(job) {
 /** トリガーから: 自分のトリガーを消し、待っている処理を古い順に 1 つずつ動かす */
 function appRunJobs_(ctx, e) {
   const uid = e && e.triggerUid ? String(e.triggerUid) : '';
-  ScriptApp.getProjectTriggers().forEach(t => {
-    if (t.getHandlerFunction() === 'triggerRunJob' && uid && String(t.getUniqueId()) === uid) ScriptApp.deleteTrigger(t);
-  });
+  appJobDeleteTriggers_(t => t.getHandlerFunction() === 'triggerRunJob' && !!uid && String(t.getUniqueId()) === uid);
   const start = new Date().getTime();
   const ran = [];
   appJobList_().filter(j => j.status === 'QUEUED').forEach(j => {
@@ -375,10 +373,23 @@ function appRunJobs_(ctx, e) {
       const next = appJobGet_(r.nextJobId);
       r = appRunJob_(r.nextJobId);
       ran.push(Object.assign({ inline: true }, r));
-      if (next && next.triggerUid) ScriptApp.getProjectTriggers().forEach(t => { if (String(t.getUniqueId()) === next.triggerUid) ScriptApp.deleteTrigger(t); });
+      if (next && next.triggerUid) appJobDeleteTriggers_(t => String(t.getUniqueId()) === next.triggerUid);
     }
   });
   return { ran: ran };
+}
+
+/**
+ * 処理のトリガーを消す（後片付け）。処理の結果には関係しないので、Google 側のエラーで一覧を読めない・消せないときも止めずに続ける。
+ * 2026-12-01・12-10 の夜、getProjectTriggers が「相談サービスを開始できません」で失敗し、待っている処理を動かす前に止まって、
+ * A-4 の続きの段が始まらなかった。消せずに残ったトリガーは、動いても待っている処理が無ければ何もせず、毎日の手入れ（appCleanupJobs_）が消す
+ */
+function appJobDeleteTriggers_(match) {
+  try {
+    ScriptApp.getProjectTriggers().forEach(t => { if (match(t)) ScriptApp.deleteTrigger(t); });
+  } catch (err) {
+    Logger.log('処理のトリガーを消せませんでした（続けます）: ' + (err && err.message ? err.message : err));
+  }
 }
 
 /** 段の名前（予測・実行は操作ごとに時間が違うので、操作も付ける） */
