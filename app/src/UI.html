@@ -5,13 +5,79 @@
 <base target="_top">
 <title>Trends2Targets</title>
 <style>
-/* Trends2Targets の画面（2026-10-05 Dots2Lines の作りに合わせた）。部品と作りは BIGM2Y_organizational_sensing の Dots2Lines（prototypes/pc-intake/web/index.html・docs/adaptive-learning/UI_RULES.md）と同じ:
-   - 濃紺 #0F3557 と水色 #00A0E9。水色は塗り・線・印だけに使い、文字にはしない（水色の系統の文字は #0F5788）。太字は使わない
-   - 文字は 14・15・16・18・21・26、間隔は 4 の倍数、高さは 44・40・36、角は 8・6・4。上部バー 64px（下に水色の線）、左のメニュー 220px（印つき）
-   - 並べ方の格子: 1 マス 160px・間 12px（1 マス 172px 刻み）。入力欄とボタンは 1 マス 160・2 マス 332・3 マス 504 のどれか。
-     左からつめて並べるので、どの画面でも欄とボタンの頭が 172px 刻みの線にそろう。表の中のボタンだけは 128px（列は 152px）
-   2026-10-06 作り直し: 画面ごとに区切り（CSS: CORE / CHARTS / HOME / MAKERS / FORECAST / ANALYSIS / LEARNING）を付け、何人かで同時に直せるようにした。
-   画面ごとのスマホの決まりは、その区切りの中の @media (max-width:760px) に置く。共通のスマホの決まりは最後の CORE MOBILE */
+    /* @shared-ui-v3:tokens:start (正本: shared/web-app-ui/tokens/v3-tokens.css — 手編集しない) */
+    :root {
+      /* Brand & Semantic Palette (各アプリは --app-accent* のみ上書き可) */
+      --ds-navy: #0F3557;
+      --ds-blue: #0078B8;
+      --ds-blue-h: #00679F;
+      --ds-brand: #00A0E9;
+      --app-accent: #0078B8;
+      --app-accent-h: #00679F;
+      --app-accent-soft: #EAF4FC;
+      --app-accent-ink: #0F5788;
+
+      /* Surfaces & Borders (Cool Slate Canvas + Crisp Card Borders) */
+      --ds-bg: #F1F5F9;
+      --ds-surface: #FFFFFF;
+      --ds-subtle: #F8FAFC;
+      --ds-chrome-line: #DCE4EE;
+      --ds-line: #CFD9E4;
+      --ds-line-2: #B8C7D6;
+      --ds-hair: #E2E9F1;
+      --ds-ctl-line: #788CA1;
+      --ds-ctl-hover: #52687D;
+
+      /* Text Hierarchy */
+      --ds-t1: #10202F;
+      --ds-t2: #38506A;
+      --ds-t3: #5F7387;
+      --ds-hover: #F3F7FB;
+      --ds-sel: #EAF4FC;
+      --ds-sel-line: #80B2D7;
+      --ds-sel-ink: #0F5788;
+
+      /* Status Pills (Capsule 999px) */
+      --pill-ok-bg: #E7F5EC;
+      --pill-ok-ink: #1A6B3C;
+      --pill-act-bg: #E7F2FB;
+      --pill-act-ink: #0F5788;
+      --pill-warn-bg: #FDF3E3;
+      --pill-warn-ink: #A2470A;
+      --pill-bad-bg: #FDECEC;
+      --pill-bad-ink: #B42318;
+      --pill-idle-bg: #EEF1F5;
+      --pill-idle-ink: #566B80;
+
+      /* Unified Shell & Component Geometry */
+      --shell-header: 64px;
+      --shell-mobile-header: 64px;
+      --shell-rail: 68px;
+      --shell-nav: 248px;
+      --shell-item: 48px;
+      --shell-pad-top: 24px;
+      --shell-pad-x: 32px;
+      --shell-pad-x-mob: 16px;
+      --ctl-h: 42px;
+      --ctl-h-sm: 38px;
+      --radius-card: 16px;
+      --radius-ctl: 10px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+
+      /* Layered Modern AI Elevation */
+      --ds-shadow-card: 0 1px 2px rgba(15, 53, 87, 0.06), 0 4px 12px rgba(15, 53, 87, 0.04);
+      --ds-shadow-hover: 0 2px 4px rgba(15, 53, 87, 0.06), 0 14px 30px rgba(0, 120, 184, 0.13), 0 0 0 3px rgba(0, 120, 184, 0.07);
+
+      /* Unified Font Stack */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    }
+    /* @shared-ui-v3:tokens:end */
+/* Trends2Targets の画面（2026-12-11 全社共通 UI 規格に統一: shared/web-app-ui/docs/04_unified_spec_for_claude.md）
+   - 固有メインカラーは濃紺 #0F3557 と水色 #00A0E9 / #0F5788 を維持
+   - 上部バー 64px・開閉式サイドバー（PC >=1280px 既定開 248px / 閉 68px・スマホ 248px ドロワー）・上端 Y=88px 一致
+   - 見出し・数値の太字階層（600/700）・角丸 16px / 10px / 999px・全画面幅フォントサイズ固定
+   - 画面ごとに区切り（CSS: CORE / CHARTS / HOME / MAKERS / FORECAST / ANALYSIS / LEARNING）。共通のスマホ規則は CORE MOBILE */
 
 /* ==== CSS: CORE ==== */
 :root{
@@ -26,14 +92,14 @@
   --ok-bg:#E5F6FD; --ok-fg:#0F5788; --warn-bg:#FFF4E2; --warn-fg:#8A5300; --error:#9E3A2E; --error-bg:#FBEFED; --focus:#0A84C1;--btn:#0A84C1;
   /* グラフの色: 予算を上回る＝暖色・予算ぐらい＝灰・予算を下回る＝寒色（ほかは 1 色。色だけに頼らず、名前・説明・表も付ける） */
   --warm:#D9622B; --neutral:#8A97A5; --cool:#0F5788; --grid:var(--line);
-  /* 文字の大きさ */
+  /* 文字の大きさ（メディアクエリで上下させない固定サイズ） */
   --fs-s:14px; --fs-m:15px; --fs-b:16px; --fs-h3:18px; --fs-h2:21px; --fs-h1:26px;
-  /* 角・高さ・幅（ヘッダー 64px・サイドバー閉 68px / 開 248px は Work2Hub と完全統一） */
-  --radius:8px; --radius-s:6px; --pill:4px;
+  /* 角・高さ・幅（ヘッダー 64px・サイドバー閉 68px / 開 248px・角丸 16/10/999px は全社共通規格と完全統一） */
+  --radius:16px; --radius-s:10px; --pill:999px;
   --h-btn:44px; --h-btn-sm:40px; --h-input:44px; --h-cell:40px; --h-pill:36px; --h-chip:28px;
   --col:160px; --col2:332px; --col3:504px; --pitch:172px;   /* 格子（1 マス・2 マス・3 マス・刻み） */
   --w-btn:var(--col); --w-btn-sm:128px; --w-action:var(--col2); --w-tab:128px; --nav-rail:68px; --nav-w:248px; --top-h:64px; --bnav-h:64px;
-  --gutter:36px; --w-inp-sm:var(--col); --w-inp:var(--col2); --w-inp-md:var(--col2); --w-inp-lg:var(--col3); --w-char:72px;
+  --gutter:32px; --w-inp-sm:var(--col); --w-inp:var(--col2); --w-inp-md:var(--col2); --w-inp-lg:var(--col3); --w-char:72px;
   /* プルダウンの印（下向きの山。濃紺） */
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230F3557' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8 10 12.5 14.5 8'/%3E%3C/svg%3E");
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:28px; --s8:32px;
@@ -46,8 +112,10 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:var(--fs-b);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
-h1,h2,h3,b,strong,th,label{font-weight:400}
-h1,h2{letter-spacing:.01em;word-break:auto-phrase}
+h1{font-weight:700}
+h2,h3,b,strong,th{font-weight:600}
+label{font-weight:500}
+h1,h2{letter-spacing:-.01em;word-break:auto-phrase}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 a{color:var(--navy)}
@@ -60,9 +128,10 @@ svg.i{width:20px;height:20px;flex:0 0 20px}
 .nav-toggle{flex:0 0 40px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#6B8096;cursor:pointer;transition:background var(--ease),color var(--ease)}
 .nav-toggle:hover,.nav-toggle[aria-expanded="true"]{background:var(--primary-soft-2);color:var(--primary-dark)}
 .nav-toggle svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.topbar .logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(135deg,var(--navy) 0%,var(--primary) 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(15,53,87,.16)}
+.topbar .logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#E8F6FD;border:1px solid rgba(15,53,87,.08);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.85);overflow:hidden}
+.topbar .logo svg{width:26px;height:26px;display:block}
 .topbar .ttl{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--navy);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.topbar .tsub{font-size:14px;color:var(--muted);white-space:nowrap;margin-left:2px}
+.topbar .tsub{display:none}
 .topbar .spacer{flex:1}
 .topbar .meta{font-size:var(--fs-s);color:var(--muted);white-space:nowrap}
 .topbar .meta b{color:var(--navy)}
@@ -76,12 +145,12 @@ svg.i{width:20px;height:20px;flex:0 0 20px}
 .hdrtools .chip{margin:0}
 @media (min-width:761px) and (max-width:1180px){.topbar .tsub{display:none}}
 
-/* ---- 枠と開閉式サイドバー（Work2Hub と完全統一：PC 閉 68px レール / 開 248px・スマホ 248px ドロワー） ---- */
+/* ---- 枠と開閉式サイドバー（全社共通規格：PC >=1280px 既定開 248px / 閉 68px・上端 88px 一致・スマホ 248px ドロワー） ---- */
 .layout{display:flex;padding-top:var(--top-h);min-height:100vh}
 .nav-backdrop{display:none}
-.sidenav{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:50;width:var(--nav-rail);padding:18px 10px;background:#fff;border-right:1px solid #DCE4EE;overflow-y:auto;overflow-x:hidden}
+.sidenav{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:50;width:var(--nav-rail);padding:24px 10px;background:#fff;border-right:1px solid #DCE4EE;overflow-y:auto;overflow-x:hidden}
 body.nav-animating .sidenav{transition:width .18s ease,padding .18s ease,transform .18s ease}
-body.nav-expanded .sidenav{width:var(--nav-w);padding:18px 14px}
+body.nav-expanded .sidenav{width:var(--nav-w);padding:24px 14px}
 .navbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:48px;min-height:48px;padding:0;margin-bottom:4px;border-radius:12px;font-size:15px;font-weight:500;color:#6B8096;text-align:left;white-space:nowrap;transition:background var(--ease),color var(--ease)}
 body.nav-expanded .navbtn{justify-content:flex-start;padding:0 14px}
 .navbtn svg{width:22px;height:22px;flex:0 0 22px}
@@ -93,8 +162,8 @@ body.nav-expanded .navbtn span{display:block}
 .navsep{height:1px;margin:10px 8px;padding:0;border:0;background:#E4EBF2;font-size:0;line-height:0;overflow:hidden}
 body.nav-expanded .navsep{height:auto;margin:14px 10px 6px;padding-top:12px;background:transparent;border-top:1px solid #E4EBF2;font-size:12px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:#7A8FA4}
 body.nav-expanded .navsep:first-child{margin-top:4px}
-/* 中身は作業領域いっぱいに使う（Work2Hub と同じ余白・開閉連動） */
-main.main{flex:1;min-width:0;margin-left:var(--nav-rail);padding:28px var(--gutter) 56px}
+/* 中身は作業領域いっぱいに使う（第1ナビボタン上端 88px と第1カード上端 88px が完全一致） */
+main.main{flex:1;min-width:0;margin-left:var(--nav-rail);padding:24px var(--gutter) 56px}
 body.nav-animating main.main{transition:margin-left .18s ease}
 body.nav-expanded main.main{margin-left:var(--nav-w)}
 
@@ -115,9 +184,8 @@ body.nav-expanded main.main{margin-left:var(--nav-w)}
 .page-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s6);min-height:44px}
 .page-head h1{flex:1;margin:0}
 h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(--s6)}
-.card h2{display:flex;align-items:center;gap:10px;font-size:var(--fs-h3);line-height:1.5;color:var(--navy);margin-bottom:var(--s3)}
-.card h2::before{content:"";flex:0 0 4px;width:4px;height:16px;border-radius:1px;background:var(--primary)}
-.card h3{font-size:var(--fs-m);line-height:1.5;color:var(--navy);margin:0 0 var(--s2)}
+.card h2{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;line-height:1.45;color:var(--navy);margin-bottom:var(--s3)}
+.card h3{font-size:var(--fs-m);font-weight:600;line-height:1.5;color:var(--navy);margin:0 0 var(--s2)}
 .card-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:var(--s3)}
 .card-head h2{flex:1 0 auto;max-width:100%;margin:0}   /* 見出しは縮めない（右の説明が長いときは説明が次の行へ） */
 .note{font-size:var(--fs-s);color:var(--muted)}
@@ -137,7 +205,7 @@ h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(-
 .guide{display:flex;gap:var(--s4);align-items:flex-start}
 .charbox{width:var(--w-char);height:var(--w-char);flex:0 0 var(--w-char)}
 .charbox svg{width:100%;height:100%;display:block}
-.bubble{position:relative;background:var(--primary-soft);border-radius:var(--radius);padding:var(--s3) var(--s5);flex:1;min-width:0;font-size:var(--fs-b);color:var(--navy);
+.bubble{position:relative;background:linear-gradient(135deg,#EAF7FE 0%,#F3FAFE 100%);border:1px solid #C5E7F8;border-radius:14px;padding:var(--s3) var(--s5);flex:1;min-width:0;font-size:var(--fs-b);color:var(--navy);
   display:flex;flex-direction:column;justify-content:center;min-height:var(--w-char)}   /* 話は吹き出しの上下の真ん中（上に寄せない） */
 .guide{align-items:stretch}.guide .charbox{align-self:center}
 .bubble .chip{background:#fff}
@@ -160,7 +228,7 @@ h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(-
 .skyn{display:none}
 
 /* ---- ボタン（高さと最小幅をそろえる） ---- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:var(--h-btn);min-width:var(--w-btn);padding:0 14px;border-radius:var(--radius-s);font-size:var(--fs-b);background:var(--btn);color:#fff;white-space:nowrap;text-decoration:none;transition:background var(--ease),border-color var(--ease),box-shadow var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:var(--h-btn);min-width:var(--w-btn);padding:0 14px;border-radius:var(--radius-s);font-size:var(--fs-m);font-weight:600;background:var(--btn);color:#fff;white-space:nowrap;text-decoration:none;transition:background var(--ease),border-color var(--ease),box-shadow var(--ease)}
 .btn:hover:not(:disabled){background:var(--primary-dark)}   /* 塗りのボタンは会社の青（紺・黒に近い色のボタンは使わない。2026-10-16 村井さん） */
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line-ctl)}
@@ -175,13 +243,13 @@ h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(-
 /* ---- タブ: 画面の中の切り替えは下線のタブ、種類の切り替えは丸い札 ---- */
 .tabs{display:flex;gap:28px;margin:0 0 var(--s6);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;padding:var(--s2) 2px var(--s3);margin-bottom:-1px;font-size:var(--fs-b);color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;transition:color var(--ease)}
+.tab{flex:0 0 auto;padding:var(--s2) 2px var(--s3);margin-bottom:-1px;font-size:var(--fs-m);font-weight:500;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;transition:color var(--ease)}
 .tab:hover{color:var(--navy)}
-.tab.on{color:var(--navy);border-bottom-color:var(--primary)}
+.tab.on{color:var(--navy);font-weight:600;border-bottom-color:var(--primary)}
 .tabs.sub{flex-wrap:wrap;gap:var(--s2);border-bottom:none;margin-bottom:var(--s4)}
-.tabs.sub .tab{display:inline-flex;align-items:center;height:var(--h-pill);padding:0 var(--s4);margin:0;border-radius:var(--pill);font-size:var(--fs-m);background:#fff;border:1.5px solid var(--line)}
+.tabs.sub .tab{display:inline-flex;align-items:center;height:var(--h-pill);padding:0 var(--s4);margin:0;border-radius:var(--pill);font-size:var(--fs-s);font-weight:500;background:#fff;border:1.5px solid var(--line)}
 .tabs.sub .tab:hover:not(.on){border-color:var(--line-strong)}
-.tabs.sub .tab.on{background:var(--primary-soft);color:var(--navy);border-color:var(--primary)}
+.tabs.sub .tab.on{background:var(--primary-soft);color:var(--primary-dark);font-weight:600;border-color:var(--primary)}
 
 /* ---- 入力（項目名は欄の上。行は下端でそろえる） ---- */
 .row{display:flex;gap:var(--s3);align-items:flex-end;flex-wrap:wrap;margin-top:var(--s3)}
@@ -254,13 +322,11 @@ h1 .tip,h2 .tip{margin-left:2px}
 /* ---- 数字のまとめ ---- */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s6)}
 @media (min-width:1000px){.kpis:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.kpis:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 箱が 3 つ・2 つなら横幅いっぱいに分ける（右に空きを残さない。2026-10-16 村井さん） */
-.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--radius-s);padding:20px 22px 18px;box-shadow:var(--shadow)}
-.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line-strong)}
-.kpi .k{font-size:12px;letter-spacing:.08em;color:var(--muted)}
-.kpi .v{font-size:var(--fs-h1);color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:10px;white-space:nowrap}   /* 金額は桁の途中で折り返さない */
-.kpi .u{font-size:var(--fs-s);color:var(--muted);margin-left:4px}
-.kpi.main{border-color:#B7DFF3;background:var(--primary-soft-2)}
-.kpi.main::before{background:var(--primary)}
+.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,53,87,.04)}
+.kpi .k{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.kpi .v{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.02em;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:8px;white-space:nowrap}   /* 金額は桁の途中で折り返さない */
+.kpi .u{font-size:var(--fs-s);font-weight:500;color:var(--muted);margin-left:4px}
+.kpi.main{border-color:#9AD8F4;background:linear-gradient(180deg,#F2FAFE 0%,#FFFFFF 100%);box-shadow:0 1px 3px rgba(0,160,233,.10),inset 0 2px 0 var(--primary)}
 .kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (max-width:1180px){.kpis.k5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:761px) and (max-width:999px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 狭い PC の画面（タブレットの縦など）: 4 つの数字は 2 つずつ（数字と下の行が途中で折れないように） */
@@ -300,7 +366,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
 }
 
 /* ---- 小さな印（丸い札） ---- */
-.chip{display:inline-flex;align-items:center;gap:6px;height:var(--h-chip);padding:0 12px;border-radius:var(--pill);font-size:var(--fs-s);margin:0 4px 2px 0;background:var(--soft);color:var(--navy);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:var(--h-chip);padding:0 12px;border-radius:var(--pill);font-size:13px;font-weight:600;margin:0 4px 2px 0;background:var(--soft);color:var(--navy);white-space:nowrap}
 .chip.ok{background:var(--ok-bg);color:var(--ok-fg);box-shadow:inset 0 0 0 1.5px var(--primary-line)}
 .chip.off{background:var(--gray);color:var(--muted)}
 .chip.ng{background:var(--error-bg);color:var(--error)}
@@ -393,8 +459,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
 /* 予実の分布: 8 つを決まった順に 1 行で（狭い画面では 4 つずつ 2 行。半端な行を作らない）。0 のものは絵だけ淡く（名前と数は読める濃さ） */
 .skys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--s3)}
 @media (max-width:1180px){.skys{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.sky{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;height:152px;padding:16px 8px;border:1px solid var(--line);border-radius:var(--radius-s);background:#fff;cursor:pointer;font:inherit;color:var(--navy);text-align:center;box-sizing:border-box}
-.sky:hover{border-color:var(--primary)}
+.sky{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;height:152px;padding:16px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit;color:var(--navy);text-align:center;box-sizing:border-box;transition:transform var(--ease),border-color var(--ease),box-shadow var(--ease)}
+.sky:hover{transform:translateY(-2px);border-color:#7BB9DF;box-shadow:0 8px 20px rgba(0,120,184,.10)}
 .sky.none{background:#fff;box-shadow:none}
 .sky.none .ch{opacity:.42}.sky.none .ct{color:var(--muted)}
 .sky .nm{display:none}
@@ -409,7 +475,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
 .sky .ch svg{position:relative;z-index:1;width:100%;height:100%;display:block;filter:drop-shadow(0 3px 6px rgba(15,53,87,.12))}
 .sky .mk{display:none}
 .sky .nm{display:none}
-.sky .ct{font-size:var(--fs-h2);line-height:1.2;font-variant-numeric:tabular-nums}
+.sky .ct{font-size:var(--fs-h2);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 /* 学び: 精度の天気と、承認待ちの見直し案（「学びを見る」で AI の学び） */
 .hm-lr{display:grid;grid-template-columns:1fr;gap:var(--s3)}   /* 学びの進みは 1 カラム（2026-10-13 村井さん） */
 .hm-lrbox{display:flex;align-items:center;gap:var(--s4);min-width:0;min-height:96px;padding:var(--s3) var(--s4);border:1px solid var(--line-soft);border-radius:var(--radius-s);background:#fff;font:inherit;color:var(--text);text-align:left}
@@ -744,7 +810,7 @@ h1 + .lr-sec{margin-top:0}
   .layout{display:block}
   .nav-backdrop{position:fixed;inset:var(--top-h) 0 0;z-index:45;background:rgba(16,32,47,.24)}
   body.nav-expanded .nav-backdrop{display:block}
-  .sidenav{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:55;width:var(--nav-w);padding:18px 14px;transform:translateX(-100%);visibility:hidden;pointer-events:none;border-right:1px solid #DCE4EE;box-shadow:0 8px 24px rgba(16,32,47,.14)}
+  .sidenav{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:55;width:var(--nav-w);padding:24px 14px;transform:translateX(-100%);visibility:hidden;pointer-events:none;border-right:1px solid #DCE4EE;box-shadow:0 8px 24px rgba(16,32,47,.14)}
   body.nav-animating .sidenav{transition:transform .18s ease,visibility 0s linear .18s}
   body.nav-expanded .sidenav{width:var(--nav-w);transform:translateX(0);visibility:visible;pointer-events:auto}
   body.nav-animating.nav-expanded .sidenav{transition:transform .18s ease,visibility 0s}
@@ -756,15 +822,12 @@ h1 + .lr-sec{margin-top:0}
   .inp,.inp.sm,.inp.md,.inp.lg,.viewtitle .vtools .inp{width:100%}
   .field{flex:1 1 100%}
   .toast{min-width:0}
-  .viewtitle h1,h1{font-size:var(--fs-h2)}
-  .kpis,.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+  .kpis,.kpis.k5{grid-template-columns:1fr;gap:var(--s3)}
   .hero .charbox{width:64px;height:64px;flex-basis:64px}
-  /* スマホ: よみは吹き出しの上に置き、吹き出しを幅いっぱいに（横に並べると吹き出しが細くなり、話が縦に長くなる）。三角は上向きでキャラを指す */
+  /* スマホ: よみは吹き出しの上に置き、吹き出しを幅いっぱいに。文字サイズは全画面幅で固定 */
   .hero{flex-direction:column;align-items:flex-start;gap:var(--s3)}
-  .hero .bubble{min-height:0;width:100%}.hero .bubble::before{top:-8px;margin-top:0;left:24px;border:8px solid transparent;border-bottom-color:var(--primary-soft);border-top:none}
-  .hero .bubble{font-size:var(--fs-b)}
-  .kpi{padding:var(--s3) var(--s4)}
-  .kpi .v{font-size:var(--fs-h3)}
+  .hero .bubble{min-height:0;width:100%}.hero .bubble::before{top:-8px;margin-top:0;left:24px;border:8px solid transparent;border-bottom-color:#EAF7FE;border-top:none}
+  .kpi{padding:16px 18px}
   .viewtitle .vtools{flex:1 1 100%;margin-left:0}
   /* スマホ: 列の幅は中身に合わせて決め、入らなければ表ごと横に送る（決まった幅の列で残りの列が 0 に潰れないように） */
   table.tbl{table-layout:auto}
@@ -1309,6 +1372,14 @@ function refreshJobBox(){ if ($('jobBox')) $('jobBox').innerHTML = jobBanner(); 
 var NAV_STORAGE_KEY = 't2t_nav_expanded';
 var navAnimT = null;
 function isMobNav(){ try { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width:760px)').matches; } catch (e) { return false; } }
+function isWideNav(){ try { return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(min-width:1280px)').matches : (typeof window !== 'undefined' && window.innerWidth >= 1280); } catch (e) { return true; } }
+function resolvePreferredNav(){
+  var saved = null;
+  try { if (typeof window !== 'undefined' && window.localStorage) saved = window.localStorage.getItem(NAV_STORAGE_KEY); } catch (e) {}
+  if (saved === '1') return true;
+  if (saved === '0') return false;
+  return isWideNav();
+}
 function setNavOpen(open, persist, animate){
   try {
     var body = typeof document !== 'undefined' && document.body;
@@ -1332,9 +1403,10 @@ function setNavOpen(open, persist, animate){
 (function initUnifiedNav(){
   try {
     if (typeof document === 'undefined' || !document.body) return;
-    if (!isMobNav()) {
-      try { if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem(NAV_STORAGE_KEY) === '1') setNavOpen(true, false, false); } catch (e) {}
-    }
+    var logoEl = document.querySelector && document.querySelector('.topbar .logo');
+    if (logoEl && typeof CHAR_SVG !== 'undefined' && CHAR_SVG && CHAR_SVG.yomi) logoEl.innerHTML = CHAR_SVG.yomi;
+    var wasMob = isMobNav();
+    if (!wasMob) setNavOpen(resolvePreferredNav(), false, false);
     var tgl = $('navToggle'), bd = $('navBackdrop');
     if (tgl && tgl.addEventListener) tgl.addEventListener('click', function(){ setNavOpen(!S.navOpen, true, true); });
     if (bd && bd.addEventListener) bd.addEventListener('click', function(){ setNavOpen(false, false, true); if (tgl && tgl.focus) tgl.focus(); });
@@ -1342,8 +1414,16 @@ function setNavOpen(open, persist, animate){
       if (ev && ev.key === 'Escape' && S.navOpen && isMobNav()) { setNavOpen(false, false, true); if (tgl && tgl.focus) tgl.focus(); }
     });
     if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', function(){
-      if (isMobNav() && S.navOpen) setNavOpen(false, false, false);
-      else if ($('main')) $('main').inert = false;
+      var nowMob = isMobNav();
+      if (nowMob && !wasMob) { if (S.navOpen) setNavOpen(false, false, false); }
+      else if (!nowMob && wasMob) { if ($('main')) $('main').inert = false; setNavOpen(resolvePreferredNav(), false, false); }
+      else if (!nowMob) {
+        if ($('main')) $('main').inert = false;
+        var saved = null;
+        try { if (window.localStorage) saved = window.localStorage.getItem(NAV_STORAGE_KEY); } catch (e) {}
+        if (saved !== '1' && saved !== '0') setNavOpen(isWideNav(), false, false);
+      }
+      wasMob = nowMob;
     });
   } catch (e) {}
 })();

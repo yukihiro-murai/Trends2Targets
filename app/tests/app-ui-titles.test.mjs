@@ -16,9 +16,9 @@ import { uiHtml, OWNER } from './gas-mock.mjs';
 const css = uiHtml.slice(uiHtml.indexOf('<style>'), uiHtml.indexOf('</style>'));
 const root = /:root\{([\s\S]*?)\n\}/.exec(css)[1];
 const vars = Object.fromEntries([...root.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-assert.equal(vars.radius, '8px', 'カードの角');
-assert.equal(vars['radius-s'], '6px', 'ボタンの角');
-assert.equal(vars.pill, '4px', '札は角丸の短冊（丸くしない）');
+assert.equal(vars.radius, '16px', 'カードの角（全社共通規格 16px）');
+assert.equal(vars['radius-s'], '10px', 'ボタン・入力欄の角（全社共通規格 10px）');
+assert.equal(vars.pill, '999px', '状態札はカプセル丸（全社共通規格 999px）');
 assert.match(css, /\.tbl\.edit td\{[^}]*padding:16px 8px/, '入力セルの上下 16px で見出しと下線のあいだの中央');
 assert.match(css, /\.tbl\.edit td\{[^}]*height:72px/, '入力行は 72px で見出しと下線のあいだを確保');
 assert.match(css, /\.tbl\.edit \.inp\.cell\{[^}]*height:40px/, '欄は 40px');
@@ -31,7 +31,7 @@ assert.match(css, /\.cvt\{[^}]*height:360px/, 'グラフと表は同じ高さの
 assert.match(css, /\.hm-pair\{[^}]*grid-template-columns:1fr 1fr/, 'ホームの学びと分析は同じ高さ');
 assert.match(css, /\.bud-src\{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/, '予算案の予測カードは 4 列');
 assert.match(css, /\.lr-board\{[^}]*grid-template-columns:1fr/, '学びの持ち帰ること は 1 カラム');
-assert.doesNotMatch(css, /--radius:18px|--radius-s:12px|--pill:999px/);
+assert.match(css, /--radius:16px; --radius-s:10px; --pill:999px;/);
 assert.doesNotMatch(css, /\.btn:active[^{]*\{[^}]*scale\(/, 'ボタンの縮小はしない');
 
 const js = uiHtml.slice(uiHtml.indexOf('<script>') + 8, uiHtml.lastIndexOf('</script>'))
