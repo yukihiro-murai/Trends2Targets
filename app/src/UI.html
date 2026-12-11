@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <base target="_top">
 <title>Trends2Targets</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap">
 <style>
 /* Trends2Targets の画面（2026-10-05 Dots2Lines の作りに合わせた）。部品と作りは BIGM2Y_organizational_sensing の Dots2Lines（prototypes/pc-intake/web/index.html・docs/adaptive-learning/UI_RULES.md）と同じ:
    - 濃紺 #0F3557 と水色 #00A0E9。水色は塗り・線・印だけに使い、文字にはしない（水色の系統の文字は #0F5788）。太字は使わない
@@ -19,33 +16,33 @@
 /* ==== CSS: CORE ==== */
 :root{
   color-scheme: light;
-  /* 色 */
-  --bg:#F3F7FB; --card:#FFFFFF; --surface:#F5F9FC; --head:#F0F5FA;
+  /* 色（Trends2Targets 固有のメインカラーを維持しつつ、Work2Hub 共通キャンバス・境界線規格に統一） */
+  --bg:#F1F5F9; --card:#FFFFFF; --surface:#F8FAFC; --head:#F4F8FC;
   --navy:#0F3557; --navy-2:#0B2A47; --text:#22374C; --muted:#52687D;
   --primary:#00A0E9; --primary-dark:#0F5788; --primary-soft:#E5F6FD; --primary-soft-2:#F2FAFE; --primary-line:#9AD8F4;
-  --line:#D9E4EE; --line-soft:#E8EFF6; --line-strong:#C8D7E5; --soft:#E8F1F8; --gray:#EDF1F5;
-  /* 入力欄と枠のボタン（btn-ghost）の枠: 部品の境目は地の色と 3:1 以上（白 3.46・画面の地 3.22・水色の吹き出し 3.12・エラーのカード 3.08）。ほかの線（表・カード・押せない部品）は --line のまま */
+  --line:#CFD9E4; --line-soft:#E4EBF2; --line-strong:#C8D7E5; --soft:#E8F1F8; --gray:#EDF1F5;
+  /* 入力欄と枠のボタン（btn-ghost）の枠: 部品の境目は地の色と 3:1 以上（白 3.46・画面の地 3.16・水色の吹き出し 3.12・エラーのカード 3.08）。ほかの線（表・カード・押せない部品）は --line のまま */
   --line-ctl:#788CA1; --line-ctl-hover:#52687D;
   --ok-bg:#E5F6FD; --ok-fg:#0F5788; --warn-bg:#FFF4E2; --warn-fg:#8A5300; --error:#9E3A2E; --error-bg:#FBEFED; --focus:#0A84C1;--btn:#0A84C1;
   /* グラフの色: 予算を上回る＝暖色・予算ぐらい＝灰・予算を下回る＝寒色（ほかは 1 色。色だけに頼らず、名前・説明・表も付ける） */
   --warm:#D9622B; --neutral:#8A97A5; --cool:#0F5788; --grid:var(--line);
   /* 文字の大きさ */
   --fs-s:14px; --fs-m:15px; --fs-b:16px; --fs-h3:18px; --fs-h2:21px; --fs-h1:26px;
-  /* 角・高さ・幅 */
+  /* 角・高さ・幅（ヘッダー 64px・サイドバー閉 68px / 開 248px は Work2Hub と完全統一） */
   --radius:8px; --radius-s:6px; --pill:4px;
   --h-btn:44px; --h-btn-sm:40px; --h-input:44px; --h-cell:40px; --h-pill:36px; --h-chip:28px;
   --col:160px; --col2:332px; --col3:504px; --pitch:172px;   /* 格子（1 マス・2 マス・3 マス・刻み） */
-  --w-btn:var(--col); --w-btn-sm:128px; --w-action:var(--col2); --w-tab:128px; --nav-w:220px; --top-h:64px; --bnav-h:64px;
-  --gutter:40px; --w-inp-sm:var(--col); --w-inp:var(--col2); --w-inp-md:var(--col2); --w-inp-lg:var(--col3); --w-char:72px;
+  --w-btn:var(--col); --w-btn-sm:128px; --w-action:var(--col2); --w-tab:128px; --nav-rail:68px; --nav-w:248px; --top-h:64px; --bnav-h:64px;
+  --gutter:36px; --w-inp-sm:var(--col); --w-inp:var(--col2); --w-inp-md:var(--col2); --w-inp-lg:var(--col3); --w-char:72px;
   /* プルダウンの印（下向きの山。濃紺） */
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230F3557' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 8 10 12.5 14.5 8'/%3E%3C/svg%3E");
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s7:28px; --s8:32px;
-  /* 影・動き */
-  --shadow:0 1px 2px rgba(15,53,87,.06);
-  --shadow-pop:0 4px 12px rgba(11,42,71,.10);
+  /* 影・動き（Work2Hub 共通の立体シャドウ規格） */
+  --shadow:0 1px 2px rgba(15,53,87,.06),0 4px 12px rgba(15,53,87,.04);
+  --shadow-pop:0 4px 16px rgba(11,42,71,.12);
   --ease:.15s ease;
-  /* Inter + Noto Sans JP（主流な AI 企業に近い汎用体）。無い環境は system-ui */
-  --font:Inter,"Noto Sans JP",ui-sans-serif,system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+  /* Work2Hub / shared UI v3 統一フォントスタック */
+  --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:var(--fs-b);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
@@ -58,36 +55,48 @@ a{color:var(--navy)}
 .num,time{font-variant-numeric:tabular-nums}
 svg.i{width:20px;height:20px;flex:0 0 20px}
 
-/* ---- 上部バー ---- */
-.topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:0 var(--gutter) 0 var(--s6);z-index:60;box-shadow:inset 0 -3px 0 var(--primary)}
-.topbar .logo{width:36px;height:36px;flex:0 0 36px;border-radius:6px;background:var(--primary);display:flex;align-items:center;justify-content:center}
-.topbar .ttl{font-size:var(--fs-h2);letter-spacing:.02em;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.topbar .tsub{font-size:var(--fs-m);color:#CFE6F5;white-space:nowrap;margin-left:2px}
+/* ---- 上部バー（Work2Hub と統一の 64px 白ガラス調ヘッダー・開閉トグル付き） ---- */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--navy);display:flex;align-items:center;gap:12px;padding:0 var(--gutter) 0 14px;z-index:60;border-bottom:1px solid #DCE4EE}
+.nav-toggle{flex:0 0 40px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:transparent;color:#6B8096;cursor:pointer;transition:background var(--ease),color var(--ease)}
+.nav-toggle:hover,.nav-toggle[aria-expanded="true"]{background:var(--primary-soft-2);color:var(--primary-dark)}
+.nav-toggle svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar .logo{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(135deg,var(--navy) 0%,var(--primary) 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(15,53,87,.16)}
+.topbar .ttl{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--navy);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .tsub{font-size:14px;color:var(--muted);white-space:nowrap;margin-left:2px}
 .topbar .spacer{flex:1}
-.topbar .meta{font-size:var(--fs-s);color:#CFE6F5;white-space:nowrap}
-.topbar .meta b{color:#fff}
+.topbar .meta{font-size:var(--fs-s);color:var(--muted);white-space:nowrap}
+.topbar .meta b{color:var(--navy)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* 上の帯の右: 年度・メーカーの選ぶ欄と札（2026-10-16 村井さん: 画面の題の行はやめ、選ぶ欄は右上へ） */
 .hdrtools{display:flex;align-items:center;gap:var(--s2);flex:0 0 auto;min-width:0}
 .hdrtools .hdr-sels{display:grid;grid-template-columns:var(--col) var(--col2);gap:var(--s3)}
-.hdrtools select.inp{height:36px;width:100%;min-width:0;max-width:none;padding:1px 12px 0;line-height:34px;background-color:#fff;color:var(--navy);font-weight:400;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 1px 2px rgba(11,42,71,.18);border-radius:6px}
+.hdrtools select.inp{height:38px;width:100%;min-width:0;max-width:none;padding:1px 36px 0 12px;line-height:36px;background-color:#F8FAFC;color:var(--navy);font-size:14px;font-weight:400;border:1px solid #CFD9E4;box-shadow:inset 0 1px 2px rgba(15,53,87,.03);border-radius:10px}
+.hdrtools select.inp:hover:not(:disabled){background-color:#fff;border-color:#9DB5CC}
+.hdrtools select.inp:disabled{background-color:#F1F5F9;color:var(--muted);border-color:#DCE4EE}
 .hdrtools .chip{margin:0}
-@media (min-width:761px) and (max-width:1100px){.topbar .tsub{display:none}}
+@media (min-width:761px) and (max-width:1180px){.topbar .tsub{display:none}}
 
-/* ---- 枠と左のメニュー ---- */
+/* ---- 枠と開閉式サイドバー（Work2Hub と完全統一：PC 閉 68px レール / 開 248px・スマホ 248px ドロワー） ---- */
 .layout{display:flex;padding-top:var(--top-h);min-height:100vh}
-.sidenav{width:var(--nav-w);flex:0 0 var(--nav-w);position:sticky;top:var(--top-h);height:calc(100vh - var(--top-h));padding:var(--s6) 14px;background:#fff;border-right:1px solid var(--line);overflow-y:auto}
-.navbtn{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 14px;margin-bottom:var(--s1);border-radius:var(--radius-s);font-size:var(--fs-b);color:var(--muted);text-align:left;white-space:nowrap;transition:background var(--ease),color var(--ease)}
-.navbtn svg{width:20px;height:20px;flex:0 0 20px}
-.navbtn:hover:not(.on){background:var(--primary-soft-2);color:var(--navy)}
-.navbtn.on{background:var(--primary-soft);color:var(--navy)}
-.navbtn.on::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--primary)}
+.nav-backdrop{display:none}
+.sidenav{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:50;width:var(--nav-rail);padding:18px 10px;background:#fff;border-right:1px solid #DCE4EE;overflow-y:auto;overflow-x:hidden}
+body.nav-animating .sidenav{transition:width .18s ease,padding .18s ease,transform .18s ease}
+body.nav-expanded .sidenav{width:var(--nav-w);padding:18px 14px}
+.navbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:48px;min-height:48px;padding:0;margin-bottom:4px;border-radius:12px;font-size:15px;font-weight:500;color:#6B8096;text-align:left;white-space:nowrap;transition:background var(--ease),color var(--ease)}
+body.nav-expanded .navbtn{justify-content:flex-start;padding:0 14px}
+.navbtn svg{width:22px;height:22px;flex:0 0 22px}
+.navbtn span{display:none;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.nav-expanded .navbtn span{display:block}
+.navbtn:hover:not(.on){background:#F3F7FB;color:var(--navy)}
+.navbtn.on{background:var(--primary-soft);color:var(--primary-dark);font-weight:600}
 .navbtn.on svg{color:var(--primary-dark)}
-.navsep{margin:16px 10px 8px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;letter-spacing:.08em;line-height:1.4;color:var(--muted)}
-.navsep:first-child{margin-top:4px}
-/* 中身は画面の幅いっぱいに使う（左右の余白は 40px でそろえる） */
-.main{flex:1;min-width:0;padding:var(--s8) var(--gutter) 104px}
-@media (min-width:761px){.layout{background:linear-gradient(to right,#fff calc(var(--nav-w) - 1px),var(--line) calc(var(--nav-w) - 1px),var(--line) var(--nav-w),transparent var(--nav-w))}}
+.navsep{height:1px;margin:10px 8px;padding:0;border:0;background:#E4EBF2;font-size:0;line-height:0;overflow:hidden}
+body.nav-expanded .navsep{height:auto;margin:14px 10px 6px;padding-top:12px;background:transparent;border-top:1px solid #E4EBF2;font-size:12px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:#7A8FA4}
+body.nav-expanded .navsep:first-child{margin-top:4px}
+/* 中身は作業領域いっぱいに使う（Work2Hub と同じ余白・開閉連動） */
+main.main{flex:1;min-width:0;margin-left:var(--nav-rail);padding:28px var(--gutter) 56px}
+body.nav-animating main.main{transition:margin-left .18s ease}
+body.nav-expanded main.main{margin-left:var(--nav-w)}
 
 /* ---- 画面の題（印 + 題名。右に道具） ---- */
 .viewtitle{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:44px;margin-bottom:var(--s6)}
@@ -121,7 +130,7 @@ h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(-
 .card.soft{background:var(--primary-soft-2);border-color:var(--primary-line);box-shadow:none}
 .card.alert{background:var(--error-bg);border-color:#EBC9C3;box-shadow:none}
 .card.caution{background:var(--warn-bg);border-color:#EED7B0;box-shadow:none}
-.card-foot{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);margin:var(--s5) calc(-1 * var(--s7)) calc(-1 * var(--s6));padding:var(--s4) var(--s7);border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius)}
+.card-foot{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);margin:var(--s5) calc(-1 * var(--s7)) calc(-1 * var(--s6));padding:var(--s4) var(--s7);background:#F8FAFC;border-top:1px solid var(--line-soft);border-radius:0 0 var(--radius) var(--radius)}
 .card-foot .note{flex:1;min-width:240px}
 
 /* ---- 案内役（よみ。読み込み・失敗・確かめる画面もよみが話す） ---- */
@@ -727,18 +736,23 @@ h1 + .lr-sec{margin-top:0}
 }
 
 /* ==== CSS: CORE MOBILE ==== */
-/* スマホ: 左のメニューは画面の下へ（共通の決まり。画面ごとの決まりは各区切りの中） */
+/* スマホ: Work2Hub と統一の 248px 左ドロワー開閉（共通の決まり。画面ごとの決まりは各区切りの中） */
 @media (max-width:760px){
-  .topbar{padding:0 var(--s4)}
-  .topbar .tsub,.topbar .meta{display:none}
+  .topbar{padding:0 14px 0 10px;gap:8px}
+  .topbar .logo,.topbar .tsub,.topbar .meta{display:none}
   .topbar .ttl,.topbar .spacer{display:none}.hdrtools{flex:1;justify-content:flex-end;min-width:0}.hdrtools .hdr-sels{width:100%;grid-template-columns:96px minmax(0,1fr)}.hdrtools select.inp{width:100%;max-width:none;font-size:var(--fs-s)}
   .layout{display:block}
-  .sidenav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:80;width:auto;height:calc(var(--bnav-h) + env(safe-area-inset-bottom));display:grid;grid-auto-flow:column;grid-auto-columns:max-content;gap:0;padding:0 4px env(safe-area-inset-bottom);scrollbar-width:none;border-right:none;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(15,53,87,.06);overflow-x:auto}
-  .navsep{display:none}
-  .navbtn{flex-direction:column;justify-content:center;gap:2px;width:auto;min-width:72px;height:var(--bnav-h);margin:0;padding:0 12px;border-radius:0;font-size:var(--fs-s);line-height:1.3}   /* 名前が重ならないよう、項目は名前の幅。入りきらなければ横に送る */
-  .sidenav::-webkit-scrollbar{display:none}
-  .navbtn.on::before{left:20%;right:20%;top:0;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
-  .main{padding:20px var(--s4) calc(var(--bnav-h) + 40px)}
+  .nav-backdrop{position:fixed;inset:var(--top-h) 0 0;z-index:45;background:rgba(16,32,47,.24)}
+  body.nav-expanded .nav-backdrop{display:block}
+  .sidenav{position:fixed;top:var(--top-h);left:0;bottom:0;z-index:55;width:var(--nav-w);padding:18px 14px;transform:translateX(-100%);visibility:hidden;pointer-events:none;border-right:1px solid #DCE4EE;box-shadow:0 8px 24px rgba(16,32,47,.14)}
+  body.nav-animating .sidenav{transition:transform .18s ease,visibility 0s linear .18s}
+  body.nav-expanded .sidenav{width:var(--nav-w);transform:translateX(0);visibility:visible;pointer-events:auto}
+  body.nav-animating.nav-expanded .sidenav{transition:transform .18s ease,visibility 0s}
+  .navbtn{justify-content:flex-start;padding:0 14px}
+  .navbtn span{display:block}
+  .navsep{height:auto;margin:14px 10px 6px;padding-top:12px;background:transparent;border-top:1px solid #E4EBF2;font-size:12px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:#7A8FA4}
+  .navsep:first-child{margin-top:4px}
+  main.main,body.nav-expanded main.main{margin-left:0;padding:18px 16px 44px}
   .inp,.inp.sm,.inp.md,.inp.lg,.viewtitle .vtools .inp{width:100%}
   .field{flex:1 1 100%}
   .toast{min-width:0}
@@ -764,12 +778,9 @@ h1 + .lr-sec{margin-top:0}
   .card-foot{margin:var(--s4) calc(-1 * var(--s5)) calc(-1 * var(--s5));padding:var(--s3) var(--s5)}
   .card-foot > .btn,.card-foot > .act{flex:1 1 100%}.card-foot > .act .btn,.card-foot > .act > .btn{width:100%;min-width:0}   /* 下の操作のボタンは、上の実行の一覧と同じく幅いっぱい */
   .tabs{gap:var(--s2)}   /* 予測の 6 つのタブが 358px に入る */
-  .toast{bottom:calc(var(--bnav-h) + 16px)}
+  .toast{bottom:20px}
 }
-/* 幅 400px 以下のスマホ（375・360px）: 下のメニューは 8 つ（2026-10-16）なので、1 つ 64px の同じ幅で並べて横に送る（名前がくっつかない。今の画面は見える所へ送る） */
 @media (max-width:400px){
-  .sidenav{grid-auto-columns:64px}
-  .navbtn{min-width:0;padding:0 2px}.navbtn span{font-size:11px;letter-spacing:-.02em;white-space:nowrap}
   .tabs{gap:var(--s1)}
   .tab{padding-left:1px;padding-right:1px}
 }
@@ -777,10 +788,11 @@ h1 + .lr-sec{margin-top:0}
 </head>
 <body>
 <header class="topbar">
-  <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 7.5 10l3 3L17 6.5"/><path d="M12.6 6.5H17v4.4"/></svg></span>
+  <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="nav" aria-label="サイドバーを開閉" title="サイドバーを開閉"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg></button>
+  <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 7.5 10l3 3L17 6.5"/><path d="M12.6 6.5H17v4.4"/></svg></span>
   <span class="ttl">Trends2Targets</span><span class="tsub">売上予測と予算策定</span><span class="spacer"></span><span class="hdrtools" id="hdrTools"></span>
 </header>
-<div class="layout"><nav class="sidenav" id="nav"></nav><main class="main" id="main"></main></div>
+<div class="layout"><div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div><nav class="sidenav" id="nav" aria-label="メニュー"></nav><main class="main" id="main"></main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tipbox" id="tipbox" role="tooltip"></div>
 <div class="askwrap" id="askwrap"></div>
@@ -1246,10 +1258,8 @@ function render(){
     var navEl = $('nav');
     if (navEl) navEl.innerHTML = nav.map(function(n){
       var sep = NAV_SEP[n[0]] ? '<div class="navsep">' + NAV_SEP[n[0]] + '</div>' : '';
-      return sep + '<button type="button" class="navbtn' + (S.view === n[0] ? ' on' : '') + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + ' onclick="go(\'' + n[0] + '\')">' + (NAV_ICON[n[0]] || NAV_ICON.home) + '<span>' + n[1] + '</span></button>';
+      return sep + '<button type="button" class="navbtn' + (S.view === n[0] ? ' on' : '') + '"' + (S.view === n[0] ? ' aria-current="page"' : '') + ' title="' + esc(n[1]) + '" aria-label="' + esc(n[1]) + '" onclick="go(\'' + n[0] + '\')">' + (NAV_ICON[n[0]] || NAV_ICON.home) + '<span>' + n[1] + '</span></button>';
     }).join('');
-    // スマホの下のメニューは横に送るので、今の画面の項目を見える所へ（縦には動かさない）
-    try { var onBtn = navEl && navEl.querySelector('.navbtn.on'); if (onBtn && window.innerWidth <= 760 && onBtn.scrollIntoView) onBtn.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) { /* 送れなくても描く */ }
     var v = { home: viewHome, makers: viewMakers, budgets: viewBudgets, prep: viewForecast, forecast: viewForecast, tri: viewForecast, budget: viewForecast, analysis: viewAnalysis, learning: viewLearning }[S.view] || viewHome;
     // 知らせ（エラー・裏の処理の進み）は、画面の見出しのすぐ下に出す（見出しの位置をどの画面でもそろえる）
     var body;
@@ -1296,10 +1306,52 @@ function jobBanner(){
 }
 function refreshJobBox(){ if ($('jobBox')) $('jobBox').innerHTML = jobBanner(); }
 /** 画面を移る（使えない画面はホームへ）。画面ごとの読み込みは各 REGION の *Enter() */
+var NAV_STORAGE_KEY = 't2t_nav_expanded';
+var navAnimT = null;
+function isMobNav(){ try { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width:760px)').matches; } catch (e) { return false; } }
+function setNavOpen(open, persist, animate){
+  try {
+    var body = typeof document !== 'undefined' && document.body;
+    if (!body || !body.classList) return;
+    if (animate) {
+      body.classList.add('nav-animating');
+      clearTimeout(navAnimT);
+      navAnimT = setTimeout(function(){ try { body.classList.remove('nav-animating'); } catch (e) {} }, 220);
+    }
+    S.navOpen = !!open;
+    body.classList.toggle('nav-expanded', S.navOpen);
+    var tgl = $('navToggle');
+    if (tgl && tgl.setAttribute) tgl.setAttribute('aria-expanded', S.navOpen ? 'true' : 'false');
+    var mn = $('main');
+    if (mn) mn.inert = S.navOpen && isMobNav();
+    if (persist && !isMobNav()) {
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(NAV_STORAGE_KEY, S.navOpen ? '1' : '0'); } catch (e) {}
+    }
+  } catch (e) {}
+}
+(function initUnifiedNav(){
+  try {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (!isMobNav()) {
+      try { if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem(NAV_STORAGE_KEY) === '1') setNavOpen(true, false, false); } catch (e) {}
+    }
+    var tgl = $('navToggle'), bd = $('navBackdrop');
+    if (tgl && tgl.addEventListener) tgl.addEventListener('click', function(){ setNavOpen(!S.navOpen, true, true); });
+    if (bd && bd.addEventListener) bd.addEventListener('click', function(){ setNavOpen(false, false, true); if (tgl && tgl.focus) tgl.focus(); });
+    if (document.addEventListener) document.addEventListener('keydown', function(ev){
+      if (ev && ev.key === 'Escape' && S.navOpen && isMobNav()) { setNavOpen(false, false, true); if (tgl && tgl.focus) tgl.focus(); }
+    });
+    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', function(){
+      if (isMobNav() && S.navOpen) setNavOpen(false, false, false);
+      else if ($('main')) $('main').inert = false;
+    });
+  } catch (e) {}
+})();
 function go(v){
   if (!navItems().some(function(n){ return n[0] === v; })) v = 'home';
   var moved = S.view !== v;
   S.view = v;
+  if (isMobNav() && S.navOpen) setNavOpen(false, false, true);
   var enter = { home: homeEnter, makers: mkEnter, budgets: mkEnter, prep: fcEnter, forecast: fcEnter, tri: fcEnter, budget: fcEnter, analysis: anEnter, learning: lrEnter }[v];
   if (enter) enter();
   render();
