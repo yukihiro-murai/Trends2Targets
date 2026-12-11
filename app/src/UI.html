@@ -96,7 +96,7 @@
   --fs-s:14px; --fs-m:15px; --fs-b:16px; --fs-h3:18px; --fs-h2:21px; --fs-h1:26px;
   /* 角・高さ・幅（ヘッダー 64px・サイドバー閉 68px / 開 248px・角丸 16/10/999px は全社共通規格と完全統一） */
   --radius:16px; --radius-s:10px; --pill:999px;
-  --h-btn:44px; --h-btn-sm:40px; --h-input:44px; --h-cell:40px; --h-pill:36px; --h-chip:28px;
+  --h-pill:36px; --h-chip:28px;
   --col:160px; --col2:332px; --col3:504px; --pitch:172px;   /* 格子（1 マス・2 マス・3 マス・刻み） */
   --w-btn:var(--col); --w-btn-sm:128px; --w-action:var(--col2); --w-tab:128px; --nav-rail:68px; --nav-w:248px; --top-h:64px; --bnav-h:64px;
   --gutter:32px; --w-inp-sm:var(--col); --w-inp:var(--col2); --w-inp-md:var(--col2); --w-inp-lg:var(--col3); --w-char:72px;
@@ -139,7 +139,7 @@ svg.i{width:20px;height:20px;flex:0 0 20px}
 /* 上の帯の右: 年度・メーカーの選ぶ欄と札（2026-10-16 村井さん: 画面の題の行はやめ、選ぶ欄は右上へ） */
 .hdrtools{display:flex;align-items:center;gap:var(--s2);flex:0 0 auto;min-width:0}
 .hdrtools .hdr-sels{display:grid;grid-template-columns:var(--col) var(--col2);gap:var(--s3)}
-.hdrtools select.inp{height:38px;width:100%;min-width:0;max-width:none;padding:1px 36px 0 12px;line-height:36px;background-color:#F8FAFC;color:var(--navy);font-size:14px;font-weight:400;border:1px solid #CFD9E4;box-shadow:inset 0 1px 2px rgba(15,53,87,.03);border-radius:10px}
+.hdrtools select.inp{height:var(--ctl-h-sm);width:100%;min-width:0;max-width:none;padding:1px 36px 0 12px;line-height:36px;background-color:#F8FAFC;color:var(--navy);font-size:14px;font-weight:400;border:1px solid #CFD9E4;box-shadow:inset 0 1px 2px rgba(15,53,87,.03);border-radius:10px}
 .hdrtools select.inp:hover:not(:disabled){background-color:#fff;border-color:#9DB5CC}
 .hdrtools select.inp:disabled{background-color:#F1F5F9;color:var(--muted);border-color:#DCE4EE}
 .hdrtools .chip{margin:0}
@@ -160,7 +160,7 @@ body.nav-expanded .navbtn span{display:block}
 .navbtn.on{background:var(--primary-soft);color:var(--primary-dark);font-weight:600}
 .navbtn.on svg{color:var(--primary-dark)}
 .navsep{height:1px;margin:10px 8px;padding:0;border:0;background:#E4EBF2;font-size:0;line-height:0;overflow:hidden}
-body.nav-expanded .navsep{height:auto;margin:14px 10px 6px;padding-top:12px;background:transparent;border-top:1px solid #E4EBF2;font-size:12px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:#7A8FA4}
+body.nav-expanded .navsep{height:auto;margin:14px 10px 6px;padding-top:12px;background:transparent;border-top:1px solid #E4EBF2;font-size:13px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:#7A8FA4}
 body.nav-expanded .navsep:first-child{margin-top:4px}
 /* 中身は作業領域いっぱいに使う（第1ナビボタン上端 88px と第1カード上端 88px が完全一致） */
 main.main{flex:1;min-width:0;margin-left:var(--nav-rail);padding:24px var(--gutter) 56px}
@@ -228,16 +228,16 @@ h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(-
 .skyn{display:none}
 
 /* ---- ボタン（高さと最小幅をそろえる） ---- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:var(--h-btn);min-width:var(--w-btn);padding:0 14px;border-radius:var(--radius-s);font-size:var(--fs-m);font-weight:600;background:var(--btn);color:#fff;white-space:nowrap;text-decoration:none;transition:background var(--ease),border-color var(--ease),box-shadow var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:var(--ctl-h);min-height:0;min-width:var(--w-btn);padding:0 14px;border-radius:var(--radius-s);font-size:var(--fs-m);font-weight:600;background:var(--btn);color:#fff;white-space:nowrap;text-decoration:none;transition:background var(--ease),border-color var(--ease),box-shadow var(--ease)}
 .btn:hover:not(:disabled){background:var(--primary-dark)}   /* 塗りのボタンは会社の青（紺・黒に近い色のボタンは使わない。2026-10-16 村井さん） */
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line-ctl)}
 .btn-ghost:hover:not(:disabled){background:var(--primary-soft-2);border-color:var(--primary);box-shadow:none}
 .btn-ghost:disabled{border-color:var(--line-strong)}   /* 押せないボタンの見た目は今までどおり（淡い枠を半分の濃さで） */
 /* ボタンの幅は 格子の 1 マス 160px（8 字まで）。表の中・ホームの一覧の小さいボタンは 128px（6 字まで）。並んだボタンの頭が格子にそろう */
-.btn-sm{height:var(--h-btn-sm);min-width:var(--w-btn-sm);padding:0 12px;font-size:var(--fs-m)}
-.btn-icon{height:var(--h-btn-sm);width:var(--h-btn-sm);min-width:0;padding:0;font-size:18px;line-height:1}
-.tbl .btn-icon{height:var(--h-cell);width:var(--h-cell)}
+.btn-sm{height:var(--ctl-h);min-width:var(--w-btn-sm);padding:0 12px;font-size:var(--fs-m)}
+.btn-icon{height:var(--ctl-h);width:var(--ctl-h);min-width:0;padding:0;font-size:18px;line-height:1}
+.tbl .btn-icon{height:var(--ctl-h);width:var(--ctl-h)}
 .btn-block{width:100%;min-width:0}
 
 /* ---- タブ: 画面の中の切り替えは下線のタブ、種類の切り替えは丸い札 ---- */
@@ -257,40 +257,23 @@ h1{font-size:var(--fs-h1);line-height:1.35;color:var(--navy);margin-bottom:var(-
 .row.nowrap{flex-wrap:nowrap}
 .field{display:flex;flex-direction:column;gap:var(--s1)}
 .field label{font-size:var(--fs-s);color:var(--muted)}
-.inp{height:var(--h-input);padding:0 14px;border:1.5px solid var(--line-ctl);border-radius:var(--radius-s);width:var(--w-inp);max-width:100%;background:#fff;font-size:var(--fs-b);transition:border-color var(--ease),box-shadow var(--ease)}   /* 狭い画面では、欄が枠からはみ出さない */
+.inp{height:var(--ctl-h);min-height:0;padding:0 14px;border:1.5px solid var(--line-ctl);border-radius:var(--radius-s);width:var(--w-inp);max-width:100%;background:#fff;font-size:var(--fs-b);transition:border-color var(--ease),box-shadow var(--ease)}   /* 狭い画面では、欄が枠からはみ出さない */
 .inp:hover{border-color:var(--line-ctl-hover)}
 .inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,160,233,.18)}
 .inp:focus-visible{outline:2px solid var(--focus);outline-offset:2px}   /* キーボードで選んだときは、ボタンと同じ濃い線 */
 .inp::placeholder{color:#6E7F91}
 .inp.sm{width:var(--w-inp-sm)}.inp.md{width:var(--w-inp-md)}.inp.lg{width:var(--w-inp-lg)}
-.inp.cell{height:var(--h-cell);width:100%;padding:0 var(--s2);font-size:var(--fs-s)}
+.inp.cell{height:var(--ctl-h);width:100%;padding:0 var(--s2);font-size:var(--fs-s)}
 .inp.num,.num .inp{text-align:right;font-variant-numeric:tabular-nums}
 input.inp[type=number]{-moz-appearance:textfield;appearance:textfield}
 input.inp[type=number]::-webkit-inner-spin-button,input.inp[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-/* ---- プルダウン（ブラウザの標準の見た目をやめ、入力欄と同じ形に。開いた一覧も角丸・影・選んだ行の印。対応しないブラウザは標準の一覧） ---- */
-select.inp{-webkit-appearance:none;appearance:none;display:flex;align-items:center;padding:0 44px 0 14px;line-height:1;background:#fff var(--chev) no-repeat right 14px center/18px 18px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- プルダウン（標準の選択操作と共通の矢印） ---- */
+select.inp{-webkit-appearance:none;appearance:none;display:flex;align-items:center;padding:0 36px 0 14px;line-height:normal;background:#fff var(--chev) no-repeat right 14px center/18px 18px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 select.inp:hover{background-color:var(--primary-soft-2)}
 select.inp:focus{background-color:#fff}
 select.inp:disabled{background-color:var(--gray);color:var(--muted);cursor:not-allowed;border-color:var(--line)}
-select.inp.cell{padding:0 30px 0 var(--s2);line-height:1;background-position:right 8px center;background-size:16px 16px}
+select.inp.cell{padding:0 30px 0 var(--s2);background-position:right 12px center;background-size:16px 16px}
 select.inp option{color:var(--text);background:#fff}
-@supports (appearance: base-select){
-  select.inp,select.inp::picker(select){appearance:base-select}
-  select.inp{display:inline-flex;align-items:center;background-image:none}
-  select.inp::picker-icon{content:"";width:18px;height:18px;flex:0 0 18px;margin-left:auto;background:var(--chev) no-repeat center/18px 18px;transition:rotate var(--ease)}
-  select.inp.cell::picker-icon{width:16px;height:16px;flex-basis:16px;background-size:16px 16px}
-  select.inp:open::picker-icon{rotate:180deg}
-  select.inp:open{border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,160,233,.18)}
-  select.inp{padding-right:12px}
-  select.inp.cell{padding-right:6px}
-  .hdrtools select.inp{display:inline-flex;align-items:center;padding:0 10px;line-height:1}
-  select.inp::picker(select){margin-top:8px;padding:4px;min-width:anchor-size(width);max-height:min(420px, 64vh);overflow-y:auto;background:#fff;border:1px solid var(--line-strong);border-radius:6px;box-shadow:var(--shadow-pop),0 0 0 1px rgba(15,53,87,.04);color-scheme:light}
-  select.inp option{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 14px;border-radius:4px;font-size:var(--fs-b);line-height:1.4;color:var(--text);white-space:nowrap;cursor:pointer}
-  select.inp option:hover,select.inp option:focus-visible{background:var(--primary-soft-2);outline:none}
-  select.inp option:checked{background:var(--primary-soft);color:var(--navy)}
-  select.inp option::checkmark{content:"";order:1;margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(0,160,233,.18)}
-  select.inp option:not(:checked)::checkmark{visibility:hidden}
-}
 
 /* ---- 余白（カードの中の並び）: 絞り込みの行 → 表 は 20px、表 → 注記 は 12px、カードの最初の行は上を空けない ---- */
 .card > .row:first-child,.card > .card-head + .row,.card > h2 + .row{margin-top:0}
@@ -320,16 +303,14 @@ h1 .tip,h2 .tip{margin-left:2px}
 .meta{font-size:var(--fs-s);color:var(--muted);white-space:nowrap}
 
 /* ---- 数字のまとめ ---- */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s6)}
-@media (min-width:1000px){.kpis:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.kpis:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 箱が 3 つ・2 つなら横幅いっぱいに分ける（右に空きを残さない。2026-10-16 村井さん） */
-.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(15,53,87,.04)}
+div.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s6)}
+@media (min-width:1000px){div.kpis:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}   /* KPIが3つなら横幅いっぱいに並べる */
+div.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--radius-card);padding:18px 20px;box-shadow:0 1px 2px rgba(15,53,87,.04)}
 .kpi .k{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 .kpi .v{font-size:var(--fs-h1);font-weight:700;letter-spacing:-.02em;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.15;margin-top:8px;white-space:nowrap}   /* 金額は桁の途中で折り返さない */
 .kpi .u{font-size:var(--fs-s);font-weight:500;color:var(--muted);margin-left:4px}
 .kpi.main{border-color:#9AD8F4;background:linear-gradient(180deg,#F2FAFE 0%,#FFFFFF 100%);box-shadow:0 1px 3px rgba(0,160,233,.10),inset 0 2px 0 var(--primary)}
-.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media (max-width:1180px){.kpis.k5{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:761px) and (max-width:999px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* 狭い PC の画面（タブレットの縦など）: 4 つの数字は 2 つずつ（数字と下の行が途中で折れないように） */
+div.kpis.k5{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* ---- 表 ---- */
 .tblwrap{overflow-x:auto;position:relative}   /* 中の読み上げだけの文字（.sr）も、この枠の中で切る（画面が横に広がらないように） */
@@ -351,19 +332,16 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
 .tbl td.empty{text-align:center;color:var(--muted);height:64px}
 .tbl .rowlink,.lr-mk .rowlink{color:var(--navy);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--primary-line);cursor:pointer;word-break:keep-all;overflow-wrap:normal}   /* 表のメーカーの名前（押すとその計画を開く。スマホでは「開く」の列の代わり）。名前の途中では折り返さない（空白の所だけ） */
 .tbl .rowlink:hover,.lr-mk .rowlink:hover{text-decoration-color:var(--primary)}
-/* 入力行は見出しの下線と行の下線のあいだでコントロールを上下中央（セル余白 16 + 欄 40 + 余白 16 = 72） */
+/* 入力行の中央に高さ42pxのコントロールを置き、上下の余白は各16pxとする。 */
 .tbl.edit th{height:40px;padding:0 12px;line-height:40px}
-.tbl.edit td{padding:16px 8px;height:72px;vertical-align:middle;line-height:normal}
-.tbl.edit .inp.cell{height:40px;margin:0;vertical-align:middle;line-height:40px;padding-top:0;padding-bottom:0;box-sizing:border-box}
-.tbl.edit select.inp.cell{display:block;width:100%;line-height:40px}
-.tbl.edit .incell{display:flex;align-items:center;min-width:0;height:40px;margin:0}
+.tbl.edit td{padding:16px 8px;height:calc(var(--ctl-h) + 32px);vertical-align:middle;line-height:normal}
+.tbl.edit .inp.cell{margin:0;vertical-align:middle;padding-top:0;padding-bottom:0;box-sizing:border-box}
+.tbl.edit select.inp.cell{display:block;width:100%}
+.tbl.edit .incell{display:flex;align-items:center;min-width:0;height:var(--ctl-h);margin:0}
 .tbl.edit .incell > .inp.cell{flex:1 1 auto;width:100%;min-width:0;margin:0}
-.tbl.edit td > .btn{display:inline-flex;align-items:center;justify-content:center;height:40px;margin:0;vertical-align:middle}
+.tbl.edit td > .btn{display:inline-flex;align-items:center;justify-content:center;margin:0;vertical-align:middle}
 .tbl.edit tr:last-child td{border-bottom:1px solid var(--line)}
 .tbl.fc-in th,.tbl.fc-in th.num{text-align:left}
-@supports (appearance: base-select){
-  .tbl.edit select.inp.cell{display:inline-flex;align-items:center;width:100%;line-height:1}
-}
 
 /* ---- 小さな印（丸い札） ---- */
 .chip{display:inline-flex;align-items:center;gap:6px;height:var(--h-chip);padding:0 12px;border-radius:var(--pill);font-size:13px;font-weight:600;margin:0 4px 2px 0;background:var(--soft);color:var(--navy);white-space:nowrap}
@@ -494,7 +472,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
   .hm-pair{grid-template-columns:1fr;gap:var(--s6)}
   .hm-pair > .card{height:240px}
   .skys{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
-  .sky{height:128px;padding:12px 4px}.sky .ch{width:64px;height:64px}.sky .ch-bg{inset:6px}.sky .ct{font-size:var(--fs-h3)}
+  .sky{height:128px;padding:12px 4px}.sky .ch{width:64px;height:64px}.sky .ch-bg{inset:6px}
   .hm-lrbox{min-height:80px;gap:var(--s3)}
   .todo li .btn.hm-mk{display:none}   /* 続きの行の「メーカー」は下のメニューと同じなので、スマホでは出さない（行を短く） */
 }
@@ -649,7 +627,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
 .fcsec > .card-head + .card.caution,.fcsec > .card-head + .card.alert,.fcsec > .card-head + .card.soft{margin-top:0}
 .fcsec .card h2{font-size:var(--fs-b)}
 .fc-runbar{margin-top:var(--s6)}.fc-runbar .fc-runbtn,.fc-runbar .act{display:block;width:100%}
-.btn.btn-run{width:100%;height:56px;font-size:var(--fs-h3);border-radius:var(--radius)}   /* 予測を実行: 画面のいちばん下に横幅いっぱい */
+.btn.btn-run{width:100%;height:56px;font-size:var(--fs-h3)}   /* 予測を実行: 画面のいちばん下に横幅いっぱい */
 .ver-submit{display:flex;gap:var(--s3);align-items:center;margin-top:var(--s4)}.ver-submit .inp{flex:1;min-width:0}
 .fc-insave{display:inline-flex;align-items:center;gap:var(--s2);margin-left:auto}   /* 入力のカードの保存は見出しの右（表の右端とそろう） */
 .fcsec .card h2::before{height:14px;background:var(--primary-line)}
@@ -665,7 +643,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-s);table-layout
   .fc-wxch{width:72px;height:72px;flex-basis:72px}
   .fc-wxnm{min-width:0;flex:1 1 auto}
   .fc-stats{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fc-say{font-size:var(--fs-b)}
   .viewtitle .vnear .fc-sels{flex:1 1 100%;flex-direction:column;align-items:stretch}.viewtitle .vnear .fc-sels .inp{width:100%}   /* 年度とメーカーは次の行に 1 つずつ幅いっぱい（半分ずつだとメーカーの名前が切れる） */
   .tbl.fc-notes td.clamp,.tbl.fc-props td.clamp{min-width:var(--col)}   /* 振り返りの文の列（見立て・理由）: 欄の列に押されて 1 行 3 文字にならないように */
 }
@@ -790,7 +767,6 @@ h1 + .lr-sec{margin-top:0}
   .tbl.lr-t col{width:var(--wm,auto)}
   .tbl .lr-fill{display:none}
   .lr-sec{margin-top:var(--s7)}
-  .lr-sec h2{font-size:var(--fs-h3)}
   .lr-q{padding:var(--s3)}
   .lr-qb{grid-template-columns:minmax(0,1fr)}
   .lr-qt{grid-row:auto}
@@ -806,7 +782,7 @@ h1 + .lr-sec{margin-top:0}
 @media (max-width:760px){
   .topbar{padding:0 14px 0 10px;gap:8px}
   .topbar .logo,.topbar .tsub,.topbar .meta{display:none}
-  .topbar .ttl,.topbar .spacer{display:none}.hdrtools{flex:1;justify-content:flex-end;min-width:0}.hdrtools .hdr-sels{width:100%;grid-template-columns:96px minmax(0,1fr)}.hdrtools select.inp{width:100%;max-width:none;font-size:var(--fs-s)}
+  .topbar .ttl,.topbar .spacer{display:none}.hdrtools{flex:1;justify-content:flex-end;min-width:0}.hdrtools .hdr-sels{width:100%;grid-template-columns:96px minmax(0,1fr)}.hdrtools select.inp{width:100%;max-width:none;padding:0 28px 0 10px;background-position:right 12px center;background-size:14px 14px}
   .layout{display:block}
   .nav-backdrop{position:fixed;inset:var(--top-h) 0 0;z-index:45;background:rgba(16,32,47,.24)}
   body.nav-expanded .nav-backdrop{display:block}
@@ -816,13 +792,12 @@ h1 + .lr-sec{margin-top:0}
   body.nav-animating.nav-expanded .sidenav{transition:transform .18s ease,visibility 0s}
   .navbtn{justify-content:flex-start;padding:0 14px}
   .navbtn span{display:block}
-  .navsep{height:auto;margin:14px 10px 6px;padding-top:12px;background:transparent;border-top:1px solid #E4EBF2;font-size:12px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:#7A8FA4}
   .navsep:first-child{margin-top:4px}
   main.main,body.nav-expanded main.main{margin-left:0;padding:18px 16px 44px}
   .inp,.inp.sm,.inp.md,.inp.lg,.viewtitle .vtools .inp{width:100%}
   .field{flex:1 1 100%}
   .toast{min-width:0}
-  .kpis,.kpis.k5{grid-template-columns:1fr;gap:var(--s3)}
+  div.kpis,div.kpis.k5{grid-template-columns:1fr;gap:var(--s3)}
   .hero .charbox{width:64px;height:64px;flex-basis:64px}
   /* スマホ: よみは吹き出しの上に置き、吹き出しを幅いっぱいに。文字サイズは全画面幅で固定 */
   .hero{flex-direction:column;align-items:flex-start;gap:var(--s3)}

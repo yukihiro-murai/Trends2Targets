@@ -20,9 +20,10 @@ assert.equal(vars.radius, '16px', 'カードの角（全社共通規格 16px）'
 assert.equal(vars['radius-s'], '10px', 'ボタン・入力欄の角（全社共通規格 10px）');
 assert.equal(vars.pill, '999px', '状態札はカプセル丸（全社共通規格 999px）');
 assert.match(css, /\.tbl\.edit td\{[^}]*padding:16px 8px/, '入力セルの上下 16px で見出しと下線のあいだの中央');
-assert.match(css, /\.tbl\.edit td\{[^}]*height:72px/, '入力行は 72px で見出しと下線のあいだを確保');
-assert.match(css, /\.tbl\.edit \.inp\.cell\{[^}]*height:40px/, '欄は 40px');
-assert.match(css, /select\.inp\{[^}]*display:flex;align-items:center/, 'プルダウンの文字は欄の上下中央');
+assert.match(css, /\.tbl\.edit td\{[^}]*height:calc\(var\(--ctl-h\) \+ 32px\)/, '入力行の上下に16pxずつ余白を確保');
+assert.match(css, /--ctl-h:\s*42px;/, '入力・選択・保存の共通高さは42px');
+assert.match(css, /\.inp\.cell\{[^}]*height:var\(--ctl-h\)/, '表の入力欄は共通高さ');
+assert.match(css, /select\.inp\{[^}]*appearance:none;[^}]*var\(--chev\)/, 'セレクトは標準操作と自前の矢印');
 assert.match(css, /\.mk-sum\{[^}]*grid-template-columns:repeat\(4,var\(--col\)\)/, '予算一覧の状態札は同じ幅');
 assert.match(css, /\.sky\{[^}]*height:152px/, '予実の分布タイルは同じ高さ');
 assert.match(css, /\.sky \.nm\{display:none\}/, '予実の分布にラベル文字を出さない');
