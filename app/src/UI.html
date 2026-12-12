@@ -780,6 +780,8 @@ h1 + .lr-sec{margin-top:0}
 /* ==== CSS: CORE MOBILE ==== */
 /* スマホ: Work2Hub と統一の 248px 左ドロワー開閉（共通の決まり。画面ごとの決まりは各区切りの中） */
 @media (max-width:760px){
+  html:has(body.nav-expanded){overflow:hidden}
+  nav.sidenav{overscroll-behavior-y:contain}
   .topbar{padding:0 14px 0 10px;gap:8px}
   .topbar .logo,.topbar .tsub,.topbar .meta{display:none}
   .topbar .ttl,.topbar .spacer{display:none}.hdrtools{flex:1;justify-content:flex-end;min-width:0}.hdrtools .hdr-sels{width:100%;grid-template-columns:96px minmax(0,1fr)}.hdrtools select.inp{width:100%;max-width:none;padding:0 28px 0 10px;background-position:right 12px center;background-size:14px 14px}
@@ -830,7 +832,7 @@ h1 + .lr-sec{margin-top:0}
   <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 7.5 10l3 3L17 6.5"/><path d="M12.6 6.5H17v4.4"/></svg></span>
   <span class="ttl">Trends2Targets</span><span class="tsub">売上予測と予算策定</span><span class="spacer"></span><span class="hdrtools" id="hdrTools"></span>
 </header>
-<div class="layout"><div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div><nav class="sidenav" id="nav" aria-label="メニュー"></nav><main class="main" id="main"></main></div>
+<div class="layout"><div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div><nav class="sidenav" id="nav" aria-label="メニュー"></nav><main class="main" id="main" tabindex="-1"></main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="tipbox" id="tipbox" role="tooltip"></div>
 <div class="askwrap" id="askwrap"></div>
@@ -1368,8 +1370,10 @@ function setNavOpen(open, persist, animate){
     body.classList.toggle('nav-expanded', S.navOpen);
     var tgl = $('navToggle');
     if (tgl && tgl.setAttribute) tgl.setAttribute('aria-expanded', S.navOpen ? 'true' : 'false');
-    var mn = $('main');
-    if (mn) mn.inert = S.navOpen && isMobNav();
+    var drawerOpen = S.navOpen && isMobNav();
+    var main = $('main'), tools = $('hdrTools');
+    if (main) main.inert = drawerOpen;
+    if (tools) tools.inert = drawerOpen;
     if (persist && !isMobNav()) {
       try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(NAV_STORAGE_KEY, S.navOpen ? '1' : '0'); } catch (e) {}
     }
@@ -1382,16 +1386,50 @@ function setNavOpen(open, persist, animate){
     if (logoEl && typeof CHAR_SVG !== 'undefined' && CHAR_SVG && CHAR_SVG.yomi) logoEl.innerHTML = CHAR_SVG.yomi;
     var wasMob = isMobNav();
     if (!wasMob) setNavOpen(resolvePreferredNav(), false, false);
-    var tgl = $('navToggle'), bd = $('navBackdrop');
-    if (tgl && tgl.addEventListener) tgl.addEventListener('click', function(){ setNavOpen(!S.navOpen, true, true); });
-    if (bd && bd.addEventListener) bd.addEventListener('click', function(){ setNavOpen(false, false, true); if (tgl && tgl.focus) tgl.focus(); });
+    var tgl = $('navToggle'), bd = $('navBackdrop'), nav = $('nav');
+    function dismissMobileNav() {
+      setNavOpen(false, false, true);
+      if (tgl && tgl.focus) tgl.focus({ preventScroll: true });
+    }
+    if (tgl && tgl.addEventListener) tgl.addEventListener('click', function(){
+      if (isMobNav() && S.navOpen) {
+        dismissMobileNav();
+        return;
+      }
+      setNavOpen(!S.navOpen, true, true);
+      if (isMobNav() && nav) {
+        var current = nav.querySelector('[aria-current="page"]');
+        if (current) current.focus({ preventScroll: true });
+      }
+    });
+    if (bd && bd.addEventListener) bd.addEventListener('click', dismissMobileNav);
     if (document.addEventListener) document.addEventListener('keydown', function(ev){
-      if (ev && ev.key === 'Escape' && S.navOpen && isMobNav()) { setNavOpen(false, false, true); if (tgl && tgl.focus) tgl.focus(); }
+      if (!S.navOpen || !isMobNav()) return;
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        dismissMobileNav();
+      }
+      if (ev.key === 'Tab' && nav) {
+        var active = document.activeElement;
+        var buttons = nav.querySelectorAll('button');
+        var last = buttons[buttons.length - 1];
+        if (last && ev.shiftKey && active === tgl) {
+          ev.preventDefault();
+          last.focus({ preventScroll: true });
+        } else if ((!ev.shiftKey && active === last) || (active !== tgl && !nav.contains(active))) {
+          ev.preventDefault();
+          tgl.focus({ preventScroll: true });
+        }
+      }
     });
     if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', function(){
       var nowMob = isMobNav();
-      if (nowMob && !wasMob) { if (S.navOpen) setNavOpen(false, false, false); }
-      else if (!nowMob && wasMob) { if ($('main')) $('main').inert = false; setNavOpen(resolvePreferredNav(), false, false); }
+      if (nowMob && !wasMob) {
+        if (S.navOpen) setNavOpen(false, false, false);
+        if (nav && nav.contains(document.activeElement)) tgl.focus({ preventScroll: true });
+      } else if (!nowMob && wasMob) {
+        setNavOpen(resolvePreferredNav(), false, false);
+      }
       else if (!nowMob) {
         if ($('main')) $('main').inert = false;
         var saved = null;
@@ -1406,12 +1444,17 @@ function go(v){
   if (!navItems().some(function(n){ return n[0] === v; })) v = 'home';
   var moved = S.view !== v;
   S.view = v;
-  if (isMobNav() && S.navOpen) setNavOpen(false, false, true);
+  var fromDrawer = isMobNav() && S.navOpen;
+  if (fromDrawer) setNavOpen(false, false, true);
   var enter = { home: homeEnter, makers: mkEnter, budgets: mkEnter, prep: fcEnter, forecast: fcEnter, tri: fcEnter, budget: fcEnter, analysis: anEnter, learning: lrEnter }[v];
   if (enter) enter();
   render();
   // 別の画面へ移ったら先頭から見せる（前の画面の縦の位置を持ち越さない。2026-10-14 村井さん）
-  if (moved && window.scrollTo) { try { window.scrollTo(0, 0); } catch (e) { /* 送れなくても移る */ } }
+  if ((moved || fromDrawer) && window.scrollTo) { try { window.scrollTo(0, 0); } catch (e) { /* 送れなくても移る */ } }
+  if (fromDrawer) {
+    var destination = $('vh') || $('main');
+    if (destination && destination.focus) destination.focus({ preventScroll: true });
+  }
 }
 /**
  * 計画を開く。ホーム・メーカー・分析・学びから使う。tab: 予測の画面の中の区切り（basis・review など。タブは無くしたので、その区切りへ画面の中で送る）。
