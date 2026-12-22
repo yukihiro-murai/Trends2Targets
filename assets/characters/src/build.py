@@ -60,7 +60,8 @@ def shoot(html_text, png_path, w, h, scale=2, transparent=False):
     with tempfile.TemporaryDirectory() as td:
         hp = os.path.join(td, 'page.html')
         open(hp, 'w', encoding='utf-8').write(html_text)
-        args = [chrome(), '--headless', '--disable-gpu', '--hide-scrollbars', f'--force-device-scale-factor={scale}',
+        # --use-mock-keychain: Mac のキーチェーンに触らせない。無いと「"Chrome" を保存するキーチェーンが見つかりません」が何度も出ることがある (2026-12-22)
+        args = [chrome(), '--headless', '--disable-gpu', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', f'--force-device-scale-factor={scale}',
                 f'--window-size={w},{h}', f'--screenshot={png_path}']
         if transparent:
             args.append('--default-background-color=00000000')
