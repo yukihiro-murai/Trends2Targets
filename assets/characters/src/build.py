@@ -3,6 +3,10 @@
 
     python3 build.py              # すべて書き出す (下の一覧)
     python3 build.py --review r2  # 確認用の一覧 PNG を review/chars_v8_r2.png にも作る (確認ラウンドごと)
+    python3 build.py --no-png     # Chrome を起動せず、SVG と app/src/Assets.js だけを作り直す (図鑑の sync-all.mjs の点検が使う)
+
+何も付けないと Google Chrome が裏で約 33 回動く。--no-png はアイコンに commit 済みの yomi_favicon_64.png を使い、
+PNG・Forecast_WebApp.js・確認用の一覧には触らない。隣に図鑑 (../shared/character-library) があれば、10 体が図鑑と同じ絵かも確かめる。
 
 書き出すもの (assets/characters/ 以下。サイズと用途は README.md):
   svg/<id>.svg                    9 体の SVG 正本 (80×80)
@@ -218,21 +222,51 @@ def write_app_assets(data_url):
         open(APP_ASSETS_JS, 'w', encoding='utf-8').write(text)
 
 
+def check_library():
+    """cast.py の 10 体が図鑑と同じ絵かを確かめる (図鑑が無い環境では飛ばす)"""
+    import json
+    lib = os.path.join(REPO, '..', 'shared', 'character-library', 'characters.json')
+    if not os.path.exists(lib):
+        return
+    data = json.load(open(lib, encoding='utf-8'))
+    bad = [c[0] for c in cast.CAST if c[0] not in data or data[c[0]]['svg'] != cast.svg_of(c)]
+    if bad:
+        raise SystemExit('図鑑と絵が違う: ' + ', '.join(bad) + ' (cast.py・facekit.py・tone.py・line.py を図鑑に合わせてから作り直す)')
+
+
+def write_svgs():
+    """SVG だけを書き出す (Chrome を使わない)"""
+    for c in cast.CAST:
+        write(os.path.join(ASSETS, 'svg', c[0] + '.svg'), cast.svg_of(c) + '\n')
+    for p in cast.YOMI_POSES:
+        write(os.path.join(ASSETS, 'yomi', 'svg', f'yomi_{p[0]}.svg'), cast.pose_svg(p) + '\n')
+    write(os.path.join(ASSETS, 'favicon', 'yomi_favicon.svg'), cast.FAVICON_SVG + '\n')
+
+
+def favicon_data_url():
+    png = os.path.join(ASSETS, 'favicon', f'yomi_favicon_{FAVICON_PX}.png')
+    return DATA_URL_PREFIX + base64.b64encode(open(png, 'rb').read()).decode('ascii') + DATA_URL_SUFFIX
+
+
 def main():
+    if '--no-png' in sys.argv:
+        check_library()
+        write_svgs()
+        write_app_assets(favicon_data_url())
+        print(f'svg {len(cast.CAST)} 体 + ポーズ {len(cast.YOMI_POSES)} / Assets.js (PNG は作り直していない)')
+        return
     out = []
+    write_svgs()
     for c in cast.CAST:
         s = cast.svg_of(c)
-        write(os.path.join(ASSETS, 'svg', c[0] + '.svg'), s + '\n')
         for px in PNG_SIZES:
             out.append(transparent_png(s, os.path.join(ASSETS, 'png', f'{c[0]}_{px}.png'), px))
     for p in cast.YOMI_POSES:
         s = cast.pose_svg(p)
-        write(os.path.join(ASSETS, 'yomi', 'svg', f'yomi_{p[0]}.svg'), s + '\n')
         for px in PNG_SIZES:
             out.append(transparent_png(s, os.path.join(ASSETS, 'yomi', 'png', f'yomi_{p[0]}_{px}.png'), px))
-    write(os.path.join(ASSETS, 'favicon', 'yomi_favicon.svg'), cast.FAVICON_SVG + '\n')
-    fav_png = transparent_png(cast.FAVICON_SVG, os.path.join(ASSETS, 'favicon', f'yomi_favicon_{FAVICON_PX}.png'), FAVICON_PX)
-    data_url = DATA_URL_PREFIX + base64.b64encode(open(fav_png, 'rb').read()).decode('ascii') + DATA_URL_SUFFIX
+    transparent_png(cast.FAVICON_SVG, os.path.join(ASSETS, 'favicon', f'yomi_favicon_{FAVICON_PX}.png'), FAVICON_PX)
+    data_url = favicon_data_url()
     write_favicon_url(data_url)
     write_app_assets(data_url)
     os.makedirs(os.path.join(ASSETS, 'review'), exist_ok=True)
