@@ -4,5 +4,6 @@
   "families": [],
   "screens": [],
   "moods": true,
+  "texts": false,
   "friends": false
 }

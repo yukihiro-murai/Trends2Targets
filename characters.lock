@@ -3,16 +3,16 @@
  "out": "assets/characters/Characters.html",
  "rest": "c1a01dd000305259",
  "ids": {
-  "yomi": "1dfd9492005dba64",
-  "mousho": "28e3e5c9a246f80e",
-  "kaisei": "f244bbce7332c0d7",
-  "harenochi": "6a09efc9605e9abf",
-  "kumori": "c722a890089c785c",
-  "ame": "f4e95875dfc60d4d",
-  "sekka": "a6151a819a33f312",
-  "taifuu": "d89a3fc09ee6e7e3",
-  "tenpen": "e592f56cb94c85d0",
-  "mikakunin": "5592b8a2ac307d2b"
+  "yomi": "0d90f5475696f602",
+  "mousho": "ce2f2498b2b0900f",
+  "kaisei": "28578e1d26f5faa7",
+  "harenochi": "010c8b0e538efa35",
+  "kumori": "5f910c1a706ce36d",
+  "ame": "f3e4a72816a26107",
+  "sekka": "d91ef5a8054b3824",
+  "taifuu": "6203c6a3c5603b9d",
+  "tenpen": "95139897396630e5",
+  "mikakunin": "d867c8480cf4db32"
  },
  "files": {
   "app/src/Assets.js": "9c287fe81765e294",
