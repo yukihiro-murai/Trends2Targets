@@ -14,6 +14,7 @@ PNG・Forecast_WebApp.js・確認用の一覧には触らない。隣に図鑑 (
   yomi/svg/yomi_<pose>.svg        よみ 5 ポーズの SVG 正本
   yomi/png/yomi_<pose>_160.png / _512.png   5 ポーズの透過 PNG
   favicon/yomi_favicon.svg / yomi_favicon_64.png   タブのアイコン (32 升の専用の絵)
+  favicon/yomi_favicon_64.png.from                 その PNG を作った絵の指紋 (--no-png が PNG の古さを見つける)
   review/chars_v8.png / review/yomi_poses.png      確認用の一覧 (白背景)
   ../../Forecast_WebApp.js        「タブのアイコン」区間の FORECAST_FAVICON_URL (64×64 PNG の data URI + #favicon.png) を書き換える
                                   (計算の元。変えたら node app/tools/build-engine.mjs で LegacyEngine.js を作り直す)
@@ -22,7 +23,7 @@ PNG・Forecast_WebApp.js・確認用の一覧には触らない。隣に図鑑 (
 PNG 化はヘッドレス Chromium (Playwright 同梱の chrome-headless-shell) で行う。
 確認用の HTML は一時ディレクトリに作り、リポジトリには残さない。
 """
-import base64, glob, html, os, re, struct, subprocess, sys, tempfile, zlib
+import base64, glob, hashlib, html, os, re, struct, subprocess, sys, tempfile, zlib
 import cast
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -248,12 +249,19 @@ def favicon_data_url():
     return DATA_URL_PREFIX + base64.b64encode(open(png, 'rb').read()).decode('ascii') + DATA_URL_SUFFIX
 
 
+# タブのアイコンの PNG を、どの絵 (cast.FAVICON_SVG) から作ったかの控え。PNG を作り終えたときだけ書く。--no-png が PNG の古さを見つけるのに使う
+FAVICON_FROM = os.path.join(ASSETS, 'favicon', f'yomi_favicon_{FAVICON_PX}.png.from')
+
+
+def favicon_from():
+    return hashlib.sha256(cast.FAVICON_SVG.encode('utf-8')).hexdigest()[:16]
+
+
 def main():
     if '--no-png' in sys.argv:
         check_library()
-        old = open(os.path.join(ASSETS, 'favicon', 'yomi_favicon.svg'), encoding='utf-8').read()
-        if old != cast.FAVICON_SVG + '\n':
-            sys.exit('タブのアイコンの絵 (cast.FAVICON_SVG) が変わった。--no-png では PNG が古いまま残るので、付けずに流して PNG も作り直す (Chrome が動く)')
+        if not os.path.exists(FAVICON_FROM) or open(FAVICON_FROM, encoding='utf-8').read().strip() != favicon_from():
+            sys.exit('タブのアイコンの絵 (cast.FAVICON_SVG) が、いまの PNG を作ったときから変わった。--no-png では PNG が古いまま残るので、付けずに流して PNG も作り直す (Chrome が動く)')
         write_svgs()
         write_app_assets(favicon_data_url())
         print(f'svg {len(cast.CAST)} 体 + ポーズ {len(cast.YOMI_POSES)} / Assets.js (PNG は作り直していない)')
@@ -269,6 +277,7 @@ def main():
         for px in PNG_SIZES:
             out.append(transparent_png(s, os.path.join(ASSETS, 'yomi', 'png', f'yomi_{p[0]}_{px}.png'), px))
     transparent_png(cast.FAVICON_SVG, os.path.join(ASSETS, 'favicon', f'yomi_favicon_{FAVICON_PX}.png'), FAVICON_PX)
+    write(FAVICON_FROM, favicon_from() + '\n')
     data_url = favicon_data_url()
     write_favicon_url(data_url)
     write_app_assets(data_url)
