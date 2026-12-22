@@ -3,9 +3,9 @@
 
     python3 build.py              # すべて書き出す (下の一覧)
     python3 build.py --review r2  # 確認用の一覧 PNG を review/chars_v8_r2.png にも作る (確認ラウンドごと)
-    python3 build.py --no-png     # Chrome を起動せず、SVG と app/src/Assets.js だけを作り直す (図鑑の sync-all.mjs の点検が使う)
+    python3 build.py --no-png     # ブラウザを起動せず、SVG と app/src/Assets.js だけを作り直す (図鑑の sync-all.mjs の点検が使う)
 
-何も付けないと Google Chrome が裏で約 33 回動く。--no-png はアイコンに commit 済みの yomi_favicon_64.png を使い、
+何も付けないと検証用ブラウザが裏で約 33 回動く（普段使いの Google Chrome.app は使わない）。--no-png はアイコンに commit 済みの yomi_favicon_64.png を使い、
 PNG・Forecast_WebApp.js・確認用の一覧には触らない。隣に図鑑 (../shared/character-library) があれば、10 体が図鑑と同じ絵かも確かめる。
 
 書き出すもの (assets/characters/ 以下。サイズと用途は README.md):
@@ -47,17 +47,25 @@ V7_ID = {'sekka': 'yuki', 'harenochi': 'harenchi'}  # v7 で別名だった id
 
 
 def chrome():
+    # 普段使いの Google Chrome.app は起動しない（何度も開閉すると、使っている本人の Chrome が落ちるため。2026-12-22）
+    chosen = os.environ.get('CHROME_PATH')
+    if chosen:
+        if '/Google Chrome.app/' in os.path.realpath(chosen):
+            raise SystemExit('普段使いの Google Chrome.app は使わない。CHROME_PATH には検証用ブラウザ (Google Chrome for Testing など) を指定する')
+        if not os.path.isfile(chosen):
+            raise SystemExit('CHROME_PATH のブラウザが見つからない: ' + chosen)
+        return chosen
+    mac_app = 'chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing'
     pats = [os.path.expanduser('~/Library/Caches/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-mac-*/chrome-headless-shell'),
-            os.path.expanduser('~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell')]
+            os.path.expanduser('~/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell'),
+            os.path.expanduser('~/.hermes/tools/chromium-*/' + mac_app),
+            os.path.expanduser('~/Library/Caches/ms-playwright/chromium-*/' + mac_app),
+            os.path.expanduser('~/.cache/puppeteer/chrome/*/' + mac_app)]
     for p in pats:
         hits = sorted(glob.glob(p))
         if hits:
             return hits[-1]
-    # 無ければ Mac の Google Chrome を使う（2026-10-06。同じ PNG になることを確かめた）
-    mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-    if os.path.exists(mac):
-        return mac
-    raise SystemExit('chrome-headless-shell が見つからない (npx playwright install chromium-headless-shell)')
+    raise SystemExit('検証用ブラウザが見つからない (npx playwright install chromium-headless-shell か、CHROME_PATH で指定)')
 
 
 def shoot(html_text, png_path, w, h, scale=2, transparent=False):
