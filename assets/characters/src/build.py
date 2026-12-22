@@ -251,6 +251,9 @@ def favicon_data_url():
 def main():
     if '--no-png' in sys.argv:
         check_library()
+        old = open(os.path.join(ASSETS, 'favicon', 'yomi_favicon.svg'), encoding='utf-8').read()
+        if old != cast.FAVICON_SVG + '\n':
+            sys.exit('タブのアイコンの絵 (cast.FAVICON_SVG) が変わった。--no-png では PNG が古いまま残るので、付けずに流して PNG も作り直す (Chrome が動く)')
         write_svgs()
         write_app_assets(favicon_data_url())
         print(f'svg {len(cast.CAST)} 体 + ポーズ {len(cast.YOMI_POSES)} / Assets.js (PNG は作り直していない)')
