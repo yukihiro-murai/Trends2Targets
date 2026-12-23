@@ -5944,7 +5944,8 @@ function lrPeopleHero(d){
   // 振り返りの記録がある月のほかに、整理で出る月がある（当たり具合を計算した後、外れの原因を整理がまだの計画がある）: 残りの月の数と出し方
   if (months && waiting > 0) more.push('ほかに のべ ' + waiting + ' か月は、' + runWhen(['EVAL.INSIGHTS']) + '出ます');
   if (rep) more.push('同じメーカーの同じ月に、年度をまたいでまた外れたのが ' + rep + ' 件');
-  var pose = none || notYet ? 'explain' : !misses ? 'done' : open || rep ? 'discover' : 'explain';
+  // 完了のポーズは、整理で出る残りの月が無いときだけ（見える文は変えない）
+  var pose = none || notYet || (!misses && waiting > 0) ? 'explain' : !misses ? 'done' : open || rep ? 'discover' : 'explain';
   var tipText = (more.length ? more.join('\n') + '\n\n' : '') + '大きく外れた月: 締まった月で、予測が実績から 10% 以上外れたか、見通しの幅（下振れ〜上振れ）の外に出た月です。メーカーごとの月で数えます'
     + (s.months ? '（振り返りの記録がある月は ' + s.months + ' 件）' : '')
     + (none || notYet ? '\n締まった月（月末から 5 日たってから実績を取り込んだ月）を、その月が始まる前の最後の予測と比べます' : '')

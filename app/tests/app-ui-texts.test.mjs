@@ -27,7 +27,8 @@
  *  21. AI の学び: 比べた月が無いときの荒れの文は、印の短い言い方と出し方だけ（荒れの説明はカーソル）
  *  22. 根拠の補正: 倍率が同じでも月ごとの補正が違えば違うとみなし、見える一文は出している予測のこと（カーソルで出している分 → 今の分）。
  *      月ごとに直しているのに「補正なし」とは言わない。0.0% の月は違いとみなさない。控えに月ごとの欄が無ければ月ごとの補正なし（旧来の計算と同じ）
- *  23. 人の学びのまとめ: 外れの原因を整理で出る月は summary.waitingMonths（締め済みの年度だけなら動かし方を言わない）。無いサーバーでは今までどおり
+ *  23. 人の学びのまとめ: 外れの原因を整理で出る月は summary.waitingMonths（締め済みの年度だけなら動かし方を言わない）。無いサーバーでは今までどおり。
+ *      残りの月があれば、文は変えずにポーズだけ「説明」にする（完了は残りが無いときだけ）
  *  24. 比べた月がどれも売上 0 円（plans[].scoredMonths・accuracy.scoredMonths）: ホームの外れ幅・精度の天気、分析の案内、AI の学びで
  *      「まだ」・動かし方の代わりに振り返りと同じ言い方。まだ比べていないメーカーがあれば、その出し方だけ添える
  *  25. ホームの着地の推定の 80% の幅: 下の端は 0 円で止める
@@ -683,6 +684,15 @@ const INS1 = [{ row: 5, month: '2026/04', insight: '外れ', nextAction: '', hyp
   const prev = h({ months: 4, misses: 0, withNotes: 0, scoredMonths: 7 });
   assert.equal(heroSay(prev), CALM); assert.ok(String((/<span data-tip="([^"]*)">/.exec(prev) || [])[1]).replace(/&quot;/g, '"').includes(String('ほかに のべ 3 か月は、各計画の振り返りで「外れの原因を整理」を動かすと出ます。').replace(/。$/, '')), '残りの月はカーソルで');
   assert.doesNotMatch(heroTip(prev), /締め済み/);
+  // ポーズ: 整理で出る月が残っていれば、文はそのままで「説明」。残りが無ければ（締め済みの年度の月だけなら）「完了」。外れがあるときは今までどおり
+  assert.equal(pose(done), 'done', '残りは締め済みの年度だけ');
+  for (const [waitingMonths, want] of [[0, 'done'], [1, 'explain'], [12, 'explain']]) {
+    const x = h({ months: 1, misses: 0, withNotes: 0, scoredMonths: 1 + waitingMonths, waitingMonths });
+    assert.deepEqual([heroSay(x), pose(x)], [CALM, want], '残り ' + waitingMonths + ' か月');
+  }
+  assert.equal(pose(prev), 'explain', 'waitingMonths を返さないサーバー: 比べた月との差が残り');
+  const missed = { months: 4, misses: 2, withNotes: 1, scoredMonths: 7, waitingMonths: 3 };
+  assert.deepEqual([pose(h(missed, { openActions: [{}] })), pose(h(missed))], ['discover', 'explain']);
   // まだ比べた月が無ければ、waitingMonths に関わらず当たり具合を計算から
   assert.equal(heroSay(h({ months: 0, misses: 0, withNotes: 0, scoredMonths: 0, waitingMonths: 0 })), NONE_SAY);
 }
